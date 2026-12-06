@@ -226,7 +226,7 @@ export default function Header() {
       >
         <div className="flex h-20 items-center justify-between border-b border-[#eee] px-6">
           <Image
-            src="/picture/vacations-to-morocco.webp"
+            src="/picture/unnamed (1).png"
             alt="Vacations to Morocco"
             width={120}
             height={40}
