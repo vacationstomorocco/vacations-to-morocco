@@ -15,6 +15,15 @@ const SITE_URL = (
   process.env.NEXT_PUBLIC_SITE_URL ?? "https://vacationstomorocco.com"
 ).replace(/\/$/, "");
 
+// Helper to make image URL fully qualified/absolute
+function getAbsoluteImageUrl(imagePath?: string): string {
+  if (!imagePath) return `${SITE_URL}/picture/all-morocco-tours.webp`;
+  if (imagePath.startsWith("http://") || imagePath.startsWith("https://")) {
+    return imagePath;
+  }
+  return `${SITE_URL}${imagePath.startsWith("/") ? "" : "/"}${imagePath}`;
+}
+
 // 1. Generate Static Params for Next.js Pre-rendering
 export async function generateStaticParams(): Promise<{ slug: string }[]> {
   try {
@@ -30,7 +39,7 @@ export async function generateStaticParams(): Promise<{ slug: string }[]> {
   return [];
 }
 
-// 2. Dynamic SEO Metadata
+// 2. Dynamic SEO Metadata (Automatically takes Image 1 for Twitter & Social Cards)
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   try {
     const resolvedParams = await params;
@@ -46,8 +55,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     if (!tour) return {};
 
     const canonicalUrl = `${SITE_URL}/tours/${cleanSlug}/`;
-    const ogImage =
-      tour.socialImage || `${SITE_URL}/picture/all-morocco-tours.webp`;
+
+    // 🌟 AUTOMATIC IMAGE 1 SELECTION FOR TWITTER & SOCIAL SHARING
+    const rawImage1 =
+      (Array.isArray(tour.images) && tour.images.length > 0 && tour.images[0]) ||
+      tour.socialImage ||
+      "/picture/all-morocco-tours.webp";
+
+    const twitterOgImage = getAbsoluteImageUrl(rawImage1);
 
     const seoTitle = tour.seoTitle || tour.title || "Morocco Private Trip";
     const seoDescription =
@@ -67,7 +82,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         description: seoDescription,
         url: canonicalUrl,
         siteName: "Vacations to Morocco",
-        images: [{ url: ogImage, width: 1200, height: 630, alt: tour.title }],
+        images: [
+          {
+            url: twitterOgImage,
+            width: 1200,
+            height: 630,
+            alt: tour.title,
+          },
+        ],
         locale: "en_US",
         type: "article",
       },
@@ -75,7 +97,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         card: "summary_large_image",
         title: seoTitle,
         description: seoDescription,
-        images: [ogImage],
+        images: [twitterOgImage], // 🌟 Uses Image 1 automatically
       },
     };
   } catch (error) {

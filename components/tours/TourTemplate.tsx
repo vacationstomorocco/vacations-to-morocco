@@ -12,9 +12,10 @@ interface Props {
 const BRAND_NAME = "Vacations to Morocco";
 const WHATSAPP_NUMBER = "212668422869";
 
-// Universal elegant theme colors
+// Theme colors
 const THEME_GOLD = "#9A723D";
 const THEME_TEXT = "#555555";
+const THEME_TITLE = "#111111"; // All titles black
 
 const money = (c: string) =>
   ({ EUR: "€", USD: "$", GBP: "£", MAD: "MAD " } as Record<string, string>)[c] ||
@@ -45,7 +46,6 @@ function cap(s: string) {
 
 /**
  * Pulls "Day X Highlights" out of day HTML paragraphs.
- * Handles cases where the heading and the <ul> are split into separate blocks by the CMS.
  */
 function extractDayHighlights(paragraphs: string[] = []) {
   const highlights: string[] = [];
@@ -79,27 +79,23 @@ function extractDayHighlights(paragraphs: string[] = []) {
     const hasHeading = headingRe.test(html);
     const hasLi = /<li[^>]*>/i.test(html);
 
-    // Case A: heading + list together in one block
     if (hasHeading && hasLi) {
       pullLis(html);
       expectingList = false;
-      continue; // Skip rendering this block as normal text
+      continue;
     }
 
-    // Case B: only the "Day X Highlights:" heading
     if (hasHeading && !hasLi) {
       expectingList = true;
-      continue; // Skip rendering the heading
+      continue;
     }
 
-    // Case C: list that follows a highlights heading
     if (expectingList && hasLi) {
       pullLis(html);
       expectingList = false;
-      continue; // Skip rendering the list
+      continue;
     }
 
-    // If it's none of the above, it's normal day text
     expectingList = false;
     cleanParagraphs.push(raw);
   }
@@ -214,34 +210,34 @@ export default function TourTemplate({ tour }: Props) {
 
   const standardH2Style: React.CSSProperties = {
     fontSize: "clamp(1.35rem, 2.4vw, 1.75rem)",
-    fontWeight: 400,
+    fontWeight: 500,
     lineHeight: "1.3",
-    color: THEME_GOLD,
+    color: THEME_TITLE, // Black
     marginBottom: "14px",
     fontFamily: "Georgia, serif",
   };
 
   const dynamicH2Style: React.CSSProperties = {
     fontSize: "clamp(1.4rem, 2.6vw, 1.85rem)",
-    fontWeight: 400,
+    fontWeight: 500,
     lineHeight: "1.3",
-    color: THEME_GOLD,
+    color: THEME_TITLE, // Black
     marginBottom: "16px",
     fontFamily: "Georgia, serif",
   };
 
   const dynamicH3Style: React.CSSProperties = {
     fontSize: "clamp(1.2rem, 2.2vw, 1.55rem)",
-    fontWeight: 400,
+    fontWeight: 500,
     lineHeight: "1.35",
-    color: THEME_GOLD,
+    color: THEME_TITLE, // Black
     margin: "0 0 20px 0",
     fontFamily: "Georgia, serif",
   };
 
   const eyebrowStyle: React.CSSProperties = {
     color: THEME_GOLD,
-    fontWeight: 400,
+    fontWeight: 500,
     fontSize: "0.85rem",
     textTransform: "uppercase",
     letterSpacing: "0.12em",
@@ -344,13 +340,13 @@ export default function TourTemplate({ tour }: Props) {
           display: grid; place-items: center;
           width: 48px; height: 48px;
           background: #fdfaf6; color: ${THEME_GOLD};
-          border-radius: 12px; font-weight: 400; font-size: 1.1rem;
+          border-radius: 12px; font-weight: 500; font-size: 1.1rem;
           flex-shrink: 0;
           font-family: Georgia, serif;
           border: 1px solid #f2ebe1;
         }
         .day-title {
-          font-size: 1.15rem; font-weight: 400; color: ${THEME_GOLD};
+          font-size: 1.15rem; font-weight: 500; color: ${THEME_TITLE};
           margin: 0; font-family: Georgia, serif;
         }
         .day-chevron {
@@ -370,7 +366,6 @@ export default function TourTemplate({ tour }: Props) {
           .day-body { padding: 0 20px 20px 20px; }
         }
 
-        /* Airy paragraphs for day details */
         .day-body .day-detail-text p {
           margin: 0 0 0.5em 0;
         }
@@ -378,7 +373,7 @@ export default function TourTemplate({ tour }: Props) {
           margin-bottom: 0;
         }
 
-        /* ========== DAY HIGHLIGHTS (Cream box + orange dots) ========== */
+        /* HIGHLIGHTS */
         .day-highlights-box {
           background-color: #FAF6F0;
           border-radius: 16px;
@@ -443,8 +438,8 @@ export default function TourTemplate({ tour }: Props) {
         .cta-title {
           font-family: Georgia, serif;
           font-size: clamp(2rem, 3.5vw, 2.8rem);
-          font-weight: 400;
-          color: ${THEME_GOLD};
+          font-weight: 500;
+          color: ${THEME_TITLE};
           line-height: 1.2;
           margin: 0 0 20px;
         }
@@ -495,9 +490,9 @@ export default function TourTemplate({ tour }: Props) {
         }
         .contact-label {
           font-size: 1.1rem;
-          font-weight: 400;
+          font-weight: 500;
           font-family: Georgia, serif;
-          color: ${THEME_GOLD};
+          color: ${THEME_TITLE};
           margin: 0 0 2px;
         }
         .contact-value {
@@ -517,9 +512,9 @@ export default function TourTemplate({ tour }: Props) {
           <p style={eyebrowStyle}>Private Morocco Trip</p>
           <h1
             style={{
-              fontSize: "clamp(1.6rem, 2.5vw, 2.1rem)",
-              fontWeight: 400,
-              color: THEME_GOLD,
+              fontSize: "clamp(1.6rem, 2.5vw, 2.2rem)",
+              fontWeight: 500,
+              color: THEME_TITLE, // Black
               lineHeight: "1.3",
               marginBottom: "20px",
               fontFamily: "Georgia, serif",
@@ -631,14 +626,13 @@ export default function TourTemplate({ tour }: Props) {
 
                             return (
                               <>
-                                {/* 1) DAY DETAILS (Story text rendered first) */}
                                 {cleanParagraphs.map((p, i) => (
                                   <div
                                     key={i}
                                     className="day-detail-text"
                                     style={{
                                       marginTop: i === 0 ? 0 : 14,
-                                      color: "#64748b", // Soft gray-blue text
+                                      color: "#64748b",
                                       fontWeight: 300,
                                       fontSize: "1.02rem",
                                       lineHeight: 1.75,
@@ -647,7 +641,6 @@ export default function TourTemplate({ tour }: Props) {
                                   />
                                 ))}
 
-                                {/* 2) DAY HIGHLIGHTS BOX (Rendered underneath) */}
                                 {highlights.length > 0 && (
                                   <div className="day-highlights-box">
                                     <h4 className="day-highlights-title">
@@ -797,9 +790,9 @@ export default function TourTemplate({ tour }: Props) {
                   <h3
                     style={{
                       fontSize: "1.05rem",
-                      fontWeight: 400,
+                      fontWeight: 500,
                       margin: "0 0 10px 0",
-                      color: THEME_GOLD,
+                      color: THEME_TITLE, // Black
                       fontFamily: "Georgia, serif",
                     }}
                   >
@@ -845,8 +838,8 @@ export default function TourTemplate({ tour }: Props) {
                       className="faq-question"
                       style={{
                         fontSize: "1.15rem",
-                        color: THEME_GOLD,
-                        fontWeight: 400,
+                        color: THEME_TITLE, // Black
+                        fontWeight: 500,
                         margin: "0 0 12px",
                         fontFamily: "Georgia, serif",
                       }}
@@ -877,7 +870,7 @@ export default function TourTemplate({ tour }: Props) {
               className="eyebrow"
               style={{
                 color: THEME_GOLD,
-                fontWeight: 400,
+                fontWeight: 500,
                 fontSize: "0.75rem",
                 textTransform: "uppercase",
                 letterSpacing: "0.06em",
@@ -935,7 +928,7 @@ export default function TourTemplate({ tour }: Props) {
                   fontFamily: "Georgia, serif",
                 }}
               >
-                <strong style={{ fontSize: "1.6rem", fontWeight: 400 }}>
+                <strong style={{ fontSize: "1.6rem", fontWeight: 500 }}>
                   Request a quote
                 </strong>
               </div>
@@ -983,7 +976,7 @@ export default function TourTemplate({ tour }: Props) {
                   >
                     <IconClock size={14} /> Duration
                   </span>
-                  <strong style={{ color: THEME_GOLD, fontWeight: 400 }}>
+                  <strong style={{ color: THEME_TITLE, fontWeight: 500 }}>
                     {duration}
                   </strong>
                 </div>
@@ -998,7 +991,7 @@ export default function TourTemplate({ tour }: Props) {
                   }}
                 >
                   <span style={{ color: "#777", fontWeight: 300 }}>Trip Type</span>
-                  <strong style={{ color: THEME_GOLD, fontWeight: 400 }}>
+                  <strong style={{ color: THEME_TITLE, fontWeight: 500 }}>
                     {cap(tourType)}
                   </strong>
                 </div>
@@ -1023,7 +1016,7 @@ export default function TourTemplate({ tour }: Props) {
                   >
                     <IconUsers size={14} /> Group Size
                   </span>
-                  <strong style={{ color: THEME_GOLD, fontWeight: 400 }}>
+                  <strong style={{ color: THEME_TITLE, fontWeight: 500 }}>
                     {cap(groupSize)}
                   </strong>
                 </div>
@@ -1050,8 +1043,8 @@ export default function TourTemplate({ tour }: Props) {
                   </span>
                   <strong
                     style={{
-                      color: THEME_GOLD,
-                      fontWeight: 400,
+                      color: THEME_TITLE,
+                      fontWeight: 500,
                       maxWidth: 140,
                       textAlign: "right",
                     }}
@@ -1072,8 +1065,8 @@ export default function TourTemplate({ tour }: Props) {
                   <span style={{ color: "#777", fontWeight: 300 }}>Languages</span>
                   <strong
                     style={{
-                      color: THEME_GOLD,
-                      fontWeight: 400,
+                      color: THEME_TITLE,
+                      fontWeight: 500,
                       maxWidth: 150,
                       textAlign: "right",
                       fontSize: "0.82rem",
@@ -1099,7 +1092,7 @@ export default function TourTemplate({ tour }: Props) {
                   style={{
                     margin: "0 0 4px",
                     fontSize: "0.72rem",
-                    fontWeight: 400,
+                    fontWeight: 500,
                     color: THEME_GOLD,
                     textTransform: "uppercase",
                     letterSpacing: "0.06em",
@@ -1111,8 +1104,8 @@ export default function TourTemplate({ tour }: Props) {
                   style={{
                     margin: 0,
                     fontSize: "0.9rem",
-                    fontWeight: 400,
-                    color: THEME_GOLD,
+                    fontWeight: 500,
+                    color: THEME_TITLE,
                   }}
                 >
                   {cap(start)}
@@ -1135,7 +1128,7 @@ export default function TourTemplate({ tour }: Props) {
               }}
             >
               <span>Response time</span>
-              <strong style={{ color: THEME_GOLD, fontWeight: 400 }}>
+              <strong style={{ color: THEME_TITLE, fontWeight: 500 }}>
                 Within 24h
               </strong>
             </div>

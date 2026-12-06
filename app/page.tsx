@@ -31,49 +31,49 @@ export const metadata: Metadata = {
 
 const tours = [
   {
-    name: "3-Day Desert Trip from Marrakech to Fes",
+    name: "3-Day Desert tour from Marrakech to Fes",
     from: "From Marrakech",
-    desc: "Cross the High Atlas, walk through old kasbahs, and sleep under the stars near the dunes of Merzouga.",
+    desc: "Cross High Atlas passes, explore Ait Ben Haddou, ride camels across Erg Chebbi dunes, and conclude in imperial Fes.",
     duration: "3 days",
     image: "/picture/fes-to-merzouga-desert-tours.webp",
     href: "/tours/3-days-desert-tour-from-marrakech-to-fes",
   },
   {
-    name: "4-Day Morocco Desert Trip from Marrakech",
-    from: "From Marrakech",
-    desc: "More time for mountain views, Todra Gorge, and a full day in the Sahara with a camel trek at sunset.",
-    duration: "4 days",
+    name: "11-Day Morocco Desert Trip from Tangier",
+    from: "From Tangier",
+    desc: "Journey from Tangier through the blue alleys of Chefchaouen, historic Fes, Sahara dunes, and grand canyons to Marrakech.",
+    duration: "11 days",
     image: "/picture/4-days-desert-tour-marrakech-to-merzouga.webp",
-    href: "/tours/4-days-marrakech-to-fes-desert-tour",
+    href: "/tours/11-days-morocco-tour-from-tangier-to-marrakech/",
   },
   {
-    name: "6-Day Desert Adventure from Marrakech to Fes",
-    from: "From Marrakech",
-    desc: "A slower pace through quiet villages, Dades Valley, and golden dunes on a fully private route.",
+    name: "6 Days Imperial Cities Tour from Fez to Marrakech",
+    from: "From Fez",
+    desc: "Explore historic Fes, cedar forests, and Merzouga dunes before journeying through Todra Gorge and over the Atlas to Marrakech.",
     duration: "6 days",
     image: "/picture/3-days-desert-tour-from-marrakech.webp",
-    href: "/tours/6-days-desert-tour-from-marrakech-to-fes",
+    href: "/tours/6-days-imperial-cities-tour-from-fez-to-marrakech/",
   },
   {
     name: "4-Day Desert Trip from Fes to Marrakech",
     from: "From Fes",
-    desc: "Leave Fes through the Middle Atlas, spend a night in the Sahara, and arrive in Marrakech via mountain passes.",
+    desc: "A relaxed pace through Ziz Valley palm groves, overnight Sahara glamping under starry skies, Todra Gorge, and High Atlas passes.",
     duration: "4 days",
     image: "/picture/morocco-desert-tour.webp",
-    href: "/tours/3-days-desert-tour-from-fes-to-marrakech",
+    href: "/tours/4-days-desert-tour-from-fes-to-marrakech",
   },
   {
-    name: "7-Day Desert Trip from Tangier to Marrakech",
-    from: "From Tangier",
-    desc: "Start at the Strait of Gibraltar, visit Chefchaouen and Fes, cross the Sahara, and finish in Marrakech.",
-    duration: "7 days",
+    name: "6-Day Desert Trip from Agadir to Marrakech",
+    from: "From Agadir",
+    desc: "Travel from the Atlantic coast through walled Taroudant to the golden dunes of Merzouga, ancient kasbahs, and vibrant Marrakech.",
+    duration: "6 days",
     image: "/picture/10-day-morocco-itinerary-from-casablanca-to-marrakech.webp",
-    href: "/tours/1-week-in-morocco-itinerary-from-tangier-to-marrakech",
+    href: "/tours/6-days-desert-tour-from-agadir-to-marrakech/",
   },
   {
     name: "10-Day Morocco Trip from Casablanca",
     from: "From Casablanca",
-    desc: "A full circuit covering Hassan II Mosque, old imperial cities, Sahara dunes, and the Atlantic coast.",
+    desc: "The ultimate Moroccan journey: Hassan II Mosque, Chefchaouen, imperial Fes, a Sahara camel trek, and lively Marrakech.",
     duration: "10 days",
     image: "/picture/7-day-morocco-itinerary-from-casablanca.webp",
     href: "/tours/10-days-morocco-tour-from-casablanca",
@@ -125,7 +125,7 @@ const blogPosts = [
       "Discover camping in Morocco, from Sahara Desert camps to Atlas Mountain escapes and luxury glamping experiences.",
     date: "Oct 9, 2026",
     category: "Morocco Travel Tips",
-    image: "/picture/3-days-desert-tour-from-marrakech-to-fes.webp",
+    image: "/picture/6-days-morocco-tour-from-agadir-to-merzouga.webp",
     href: "/blog/camping-in-morocco",
     tags: ["Desert Camps", "Morocco Camping", "Sahara Glamping"],
   },
@@ -137,6 +137,40 @@ export default function HomePage() {
       <style
         dangerouslySetInnerHTML={{
           __html: `
+        /* ===== BASE WRAPPER & RESETS ===== */
+        .refresh-wrap {
+          max-width: 1200px;
+          margin: 0 auto;
+          padding: 0 24px;
+          box-sizing: border-box;
+        }
+        .refresh-section {
+          padding: 70px 0;
+        }
+        .refresh-kicker {
+          display: inline-block;
+          font-size: 0.8rem;
+          font-weight: 700;
+          letter-spacing: 0.14em;
+          text-transform: uppercase;
+          color: #a87944;
+          margin-bottom: 10px;
+        }
+        .refresh-inline {
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+          font-weight: 700;
+          font-size: 0.95rem;
+          color: #8c6339;
+          text-decoration: none;
+          transition: gap 0.2s ease, color 0.2s ease;
+        }
+        .refresh-inline:hover {
+          gap: 10px;
+          color: #5f3e1c;
+        }
+
         /* ===== HERO STYLING (ALIGNED LEFT) ===== */
         .refresh-hero {
           position: relative;
@@ -240,6 +274,127 @@ export default function HomePage() {
           gap: 10px;
         }
 
+        /* ===== INTRO SECTION ===== */
+        .refresh-intro {
+          padding-top: 80px;
+          padding-bottom: 70px;
+          display: grid;
+          grid-template-columns: 1fr 1.3fr;
+          gap: 40px;
+          align-items: start;
+        }
+        .refresh-intro h2 {
+          font-family: Georgia, "Times New Roman", serif;
+          font-size: clamp(2rem, 3.8vw, 2.9rem);
+          margin: 0;
+          line-height: 1.2;
+          color: #1a1a1a;
+          font-weight: 400;
+        }
+        .refresh-intro h2 em {
+          color: #9A723D;
+          font-style: italic;
+        }
+        .refresh-intro-copy p {
+          color: #5a554e;
+          font-size: 1.02rem;
+          line-height: 1.75;
+          margin: 0 0 18px 0;
+        }
+
+        /* ===== TOUR CARDS STYLING ===== */
+        .refresh-tours {
+          background: #faf8f5;
+        }
+        .refresh-tour-grid {
+          display: grid;
+          grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+          gap: 28px;
+          margin-top: 32px;
+        }
+        .refresh-tour {
+          display: flex;
+          flex-direction: column;
+          background: #ffffff;
+          border-radius: 16px;
+          overflow: hidden;
+          text-decoration: none;
+          color: inherit;
+          border: 1px solid #ede7df;
+          box-shadow: 0 4px 16px rgba(0,0,0,0.04);
+          transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+        .refresh-tour:hover {
+          transform: translateY(-4px);
+          box-shadow: 0 12px 30px rgba(0,0,0,0.09);
+        }
+        .refresh-tour-photo {
+          position: relative;
+          width: 100%;
+          height: 230px;
+          background-size: cover;
+          background-position: center;
+          display: flex;
+          justify-content: space-between;
+          padding: 16px;
+          box-sizing: border-box;
+        }
+        .refresh-tour-index {
+          background: rgba(18, 16, 14, 0.65);
+          color: #ffffff;
+          padding: 4px 10px;
+          border-radius: 20px;
+          font-size: 0.75rem;
+          font-weight: 700;
+          backdrop-filter: blur(4px);
+          align-self: flex-start;
+        }
+        .refresh-duration {
+          background: #d89b53;
+          color: #1c140e;
+          padding: 4px 12px;
+          border-radius: 20px;
+          font-size: 0.78rem;
+          font-weight: 700;
+          align-self: flex-start;
+        }
+        .refresh-tour-details {
+          padding: 24px 20px;
+          display: flex;
+          flex-direction: column;
+          flex-grow: 1;
+        }
+        .refresh-tour-details > span {
+          font-size: 0.78rem;
+          font-weight: 700;
+          letter-spacing: 0.08em;
+          text-transform: uppercase;
+          color: #9A723D;
+          margin-bottom: 8px;
+        }
+        .refresh-tour-details h3 {
+          font-family: Georgia, serif;
+          font-size: 1.25rem;
+          color: #1a1a1a;
+          margin: 0 0 10px 0;
+          line-height: 1.3;
+        }
+        .refresh-tour-details p {
+          color: #5c564e;
+          font-size: 0.93rem;
+          line-height: 1.6;
+          margin: 0 0 18px 0;
+          flex-grow: 1;
+        }
+        .refresh-tour-details div {
+          font-size: 0.9rem;
+          font-weight: 700;
+          color: #9A723D;
+          display: flex;
+          align-items: center;
+          gap: 6px;
+        }
+
         /* ===== Destination horizontal scroll ===== */
         .refresh-place-scroll {
           width: 100%;
@@ -316,6 +471,79 @@ export default function HomePage() {
           font-weight: 500;
           background: rgba(255,255,255,0.12);
           backdrop-filter: blur(4px);
+        }
+
+        /* ===== FEATURE SECTION ===== */
+        .refresh-feature {
+          background: #181512;
+          color: #fff;
+          padding: 85px 24px;
+          text-align: center;
+        }
+        .refresh-feature-content {
+          max-width: 680px;
+          margin: 0 auto;
+        }
+        .refresh-feature h2 {
+          font-family: Georgia, serif;
+          font-size: clamp(2rem, 4vw, 3rem);
+          margin: 0 0 16px;
+        }
+        .refresh-feature h2 em {
+          color: #d89b53;
+          font-style: italic;
+        }
+        .refresh-feature p {
+          color: rgba(255, 255, 255, 0.85);
+          font-size: 1.05rem;
+          line-height: 1.7;
+          margin: 0 0 28px;
+        }
+
+        /* ===== VALUES SECTION ===== */
+        .refresh-values {
+          padding: 80px 24px;
+        }
+        .refresh-values h2 {
+          font-family: Georgia, serif;
+          font-size: clamp(2rem, 4vw, 3rem);
+          margin: 0 0 40px;
+          color: #1a1a1a;
+          font-weight: 400;
+        }
+        .refresh-values h2 em {
+          color: #9A723D;
+          font-style: italic;
+        }
+        .refresh-value-grid {
+          display: grid;
+          grid-template-columns: repeat(4, 1fr);
+          gap: 24px;
+        }
+        .refresh-value-grid article {
+          background: #faf8f5;
+          padding: 28px 24px;
+          border-radius: 14px;
+          border: 1px solid #ede7df;
+        }
+        .refresh-value-grid span {
+          font-size: 0.9rem;
+          font-weight: 700;
+          color: #9A723D;
+          margin-bottom: 12px;
+          display: inline-block;
+        }
+        .refresh-value-grid h3 {
+          font-family: Georgia, serif;
+          font-size: 1.25rem;
+          color: #1a1a1a;
+          margin: 0 0 10px;
+        }
+        .refresh-value-grid p {
+          margin: 0;
+          color: #5c564e;
+          font-size: 0.95rem;
+          line-height: 1.6;
         }
 
         /* ===== Top Blog section ===== */
@@ -451,9 +679,41 @@ export default function HomePage() {
           color: #6e4c2a;
         }
 
-        @media (max-width: 900px) {
-          .refresh-hero {
-            padding: 100px 20px 60px;
+        /* ===== BOTTOM CTA ===== */
+        .refresh-cta {
+          padding: 85px 24px;
+          background: #faf8f5;
+          text-align: center;
+        }
+        .refresh-cta h2 {
+          font-family: Georgia, serif;
+          font-size: clamp(2rem, 4.5vw, 3.2rem);
+          margin: 0 0 14px;
+          font-weight: 400;
+        }
+        .refresh-cta h2 em {
+          color: #9A723D;
+          font-style: italic;
+        }
+        .refresh-cta p {
+          max-width: 580px;
+          margin: 0 auto 30px;
+          color: #5c564e;
+          font-size: 1.05rem;
+          line-height: 1.65;
+        }
+
+        /* ===== MOBILE & TABLET RULES ===== */
+        @media (max-width: 992px) {
+          .refresh-intro {
+            grid-template-columns: 1fr;
+            gap: 24px;
+            padding-top: 60px;
+            padding-bottom: 50px;
+          }
+          .refresh-value-grid {
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
           }
           .top-blog-grid {
             grid-template-columns: 1fr;
@@ -464,8 +724,43 @@ export default function HomePage() {
             gap: 18px;
           }
         }
-        @media (max-width: 600px) {
-          .top-blog-section { padding: 56px 0 64px; }
+
+        @media (max-width: 680px) {
+          .refresh-hero {
+            padding: 100px 20px 60px;
+            min-height: auto;
+          }
+          .refresh-hero h1 {
+            font-size: clamp(2.3rem, 10vw, 3.4rem);
+          }
+          .refresh-actions {
+            flex-direction: column;
+            align-items: stretch;
+            gap: 14px;
+          }
+          .refresh-btn-gold {
+            justify-content: center;
+            width: 100%;
+            box-sizing: border-box;
+          }
+          .refresh-text-link {
+            justify-content: center;
+            padding: 10px 0;
+          }
+          .refresh-tour-grid {
+            grid-template-columns: 1fr;
+            gap: 20px;
+          }
+          .refresh-tour-photo {
+            height: 200px;
+          }
+          .refresh-value-grid {
+            grid-template-columns: 1fr;
+            gap: 16px;
+          }
+          .top-blog-section { 
+            padding: 56px 0 64px; 
+          }
           .top-blog-card {
             grid-template-columns: 1fr;
             gap: 14px;
@@ -479,7 +774,9 @@ export default function HomePage() {
             width: 240px;
             height: 360px;
           }
-          .refresh-place-card h3 { font-size: 1.6rem; }
+          .refresh-place-card h3 { 
+            font-size: 1.6rem; 
+          }
         }
       `,
         }}
@@ -626,9 +923,8 @@ export default function HomePage() {
 
       {/* ================= FEATURE ================= */}
       <section className="refresh-feature">
-        <div className="refresh-feature-photo" role="img" aria-label="Sahara Desert camp under the stars near Merzouga" />
         <div className="refresh-feature-content">
-          <span className="refresh-kicker">AN EXPERIENCE TO REMEMBER</span>
+          <span className="refresh-kicker" style={{ color: "#e28a34" }}>AN EXPERIENCE TO REMEMBER</span>
           <h2>
             Under the <em>Sahara stars.</em>
           </h2>
@@ -636,7 +932,7 @@ export default function HomePage() {
             Walk on warm sand, watch the sky change color, and enjoy the quiet of the desert. A Sahara
             journey is more than a stop on your route—it is a memory you will take home.
           </p>
-          <Link href="/morocco-tours" className="refresh-btn refresh-btn-gold">
+          <Link href="/morocco-tours" className="refresh-btn-gold">
             Discover desert trips <span>↗</span>
           </Link>
         </div>
@@ -695,7 +991,7 @@ export default function HomePage() {
                     src={post.image}
                     alt={post.title}
                     fill
-                    sizes="(max-width: 600px) 100vw, 200px"
+                    sizes="(max-width: 680px) 100vw, 200px"
                     style={{ objectFit: "cover" }}
                   />
                 </div>
@@ -739,7 +1035,7 @@ export default function HomePage() {
             Tell us when you want to travel and what you want to see. Our local team will put together a private
             trip that fits you perfectly.
           </p>
-          <Link href="/contact" className="refresh-btn refresh-btn-gold">
+          <Link href="/contact" className="refresh-btn-gold">
             Plan my private trip <span>↗</span>
           </Link>
         </div>

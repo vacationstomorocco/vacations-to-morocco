@@ -114,14 +114,14 @@ export default function Header() {
           {/* Logo */}
           <Link href="/" className="flex items-center gap-2" aria-label="Vacations to Morocco home">
             <Image
-              src="/picture/vacations-to-morocco.webp"
+              src="/picture/unnamed (1).png"
               alt="Vacations to Morocco"
               width={180}
               height={60}
               priority
               style={{
                 width: "auto",
-                height: "60px",
+                height: "80px",
                 objectFit: "contain",
                 filter: !showSolid ? "brightness(0) invert(1)" : "none",
                 transition: "filter 0.3s ease",

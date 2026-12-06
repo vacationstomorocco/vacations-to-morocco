@@ -10,12 +10,12 @@ export default function Footer() {
         <div>
           <Link href="/" className="inline-block mb-6" aria-label="Vacations to Morocco home">
             <Image
-              src="/picture/vacations-to-morocco.webp"
+              src="/picture/unnamed (1).png"
               alt="Vacations to Morocco"
               width={200}
               height={70}
               priority
-              style={{ height: "65px", width: "auto", objectFit: "contain", filter: "brightness(0) invert(1)" }}
+              style={{ height: "99px", width: "auto", objectFit: "contain", filter: "brightness(0) invert(1)" }}
             />
           </Link>
           <p className="text-[15px] leading-relaxed pr-4 text-[#a3b1c2]">
