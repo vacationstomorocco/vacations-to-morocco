@@ -154,7 +154,7 @@ export default function Footer() {
 
 {/* Tripadvisor */}
 <a
-  href="https://www.tripadvisor.com"
+  href="https://www.tripadvisor.com/Attraction_Review-g293732-d27431078-Reviews-Vacations_To_Morocco-Casablanca_Casablanca_Settat.html"
   target="_blank"
   rel="noopener noreferrer"
   className="w-[52px] h-[52px] rounded-full border-2 border-[#d96c27] flex items-center justify-center text-white hover:bg-[#d96c27] transition-all duration-300"
