@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 
-// REQUIRED for Static Export builds
-export const dynamic = "force-static";
+// 🟢 Revalidate sitemap every hour so new WP tours/blogs appear automatically
+export const revalidate = 3600;
 
 const FALLBACK_SITE_URL = "https://vacationstomorocco.com";
 const WP_API_URL = (
@@ -42,15 +42,15 @@ const TOUR_DEPARTURE_PATHS = [
 
 async function fetchTourSlugs(): Promise<string[]> {
   try {
-    let res = await fetch(`${WP_API_URL}/tours?per_page=100`);
+    let res = await fetch(`${WP_API_URL}/tours?per_page=100`, { next: { revalidate: 3600 } });
     if (!res.ok) {
-      res = await fetch(`${WP_API_URL}/tour?per_page=100`);
+      res = await fetch(`${WP_API_URL}/tour?per_page=100`, { next: { revalidate: 3600 } });
     }
     if (!res.ok) {
-      res = await fetch(`${WP_API_URL}/posts?per_page=100`);
+      res = await fetch(`${WP_API_URL}/posts?per_page=100`, { next: { revalidate: 3600 } });
     }
     if (!res.ok) return [];
-    
+
     const data = await res.json();
     return Array.isArray(data)
       ? data.map((t: any) => t?.slug || t?.post_name || "").filter(Boolean)
@@ -62,12 +62,12 @@ async function fetchTourSlugs(): Promise<string[]> {
 
 async function fetchDayTripSlugs(): Promise<string[]> {
   try {
-    let res = await fetch(`${WP_API_URL}/day-trips?per_page=100`);
+    let res = await fetch(`${WP_API_URL}/day-trips?per_page=100`, { next: { revalidate: 3600 } });
     if (!res.ok) {
-      res = await fetch(`${WP_API_URL}/day-trip?per_page=100`);
+      res = await fetch(`${WP_API_URL}/day-trip?per_page=100`, { next: { revalidate: 3600 } });
     }
     if (!res.ok) return [];
-    
+
     const data = await res.json();
     return Array.isArray(data)
       ? data.map((t: any) => t?.slug || t?.post_name || "").filter(Boolean)
@@ -79,9 +79,9 @@ async function fetchDayTripSlugs(): Promise<string[]> {
 
 async function fetchBlogSlugs(): Promise<string[]> {
   try {
-    const res = await fetch(`${WP_API_URL}/posts?per_page=100`);
+    const res = await fetch(`${WP_API_URL}/posts?per_page=100`, { next: { revalidate: 3600 } });
     if (!res.ok) return [];
-    
+
     const data = await res.json();
     return Array.isArray(data)
       ? data.map((t: any) => t?.slug || t?.post_name || "").filter(Boolean)
@@ -142,49 +142,49 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const dayTripSlugs = getSlugsFromResult(dayTripSlugsResult, "day-trip slugs");
   const blogSlugs = getSlugsFromResult(blogSlugsResult, "blog slugs");
 
-  // 1. Static Hub & Landing Pages
+  // 1. Static Hub & Landing Pages (with trailing slash)
   const staticPages: MetadataRoute.Sitemap = STATIC_PATHS.map((path) => ({
-    url: `${siteUrl}${path}`,
+    url: path === "" ? `${siteUrl}/` : `${siteUrl}${path}/`,
     lastModified: new Date(),
     changeFrequency: "daily",
     priority: path === "" ? 1.0 : 0.9,
   }));
 
-  // 2. City Destination Pages (/destinations/...)
+  // 2. City Destination Pages (/destinations/.../)
   const destinationPages: MetadataRoute.Sitemap = DESTINATION_PATHS.map((path) => ({
-    url: `${siteUrl}${path}`,
+    url: `${siteUrl}${path}/`,
     lastModified: new Date(),
     changeFrequency: "weekly",
     priority: 0.8,
   }));
 
-  // 3. Tour Departure Hub Pages (/Morocco-tours-from-...)
+  // 3. Tour Departure Hub Pages (/morocco-tours-from-.../)
   const tourDeparturePages: MetadataRoute.Sitemap = TOUR_DEPARTURE_PATHS.map((path) => ({
-    url: `${siteUrl}${path}`,
+    url: `${siteUrl}${path}/`,
     lastModified: new Date(),
     changeFrequency: "weekly",
     priority: 0.8,
   }));
 
-  // 4. Dynamic WordPress Tour Pages (/tours/[slug])
+  // 4. Dynamic WordPress Tour Pages (/tours/[slug]/)
   const tourPages: MetadataRoute.Sitemap = tourSlugs.map((slug) => ({
-    url: `${siteUrl}/tours/${slug}`,
+    url: `${siteUrl}/tours/${slug}/`,
     lastModified: new Date(),
     changeFrequency: "weekly",
     priority: 0.8,
   }));
 
-  // 5. Dynamic WordPress Day Trip Pages (/trips/[slug])
+  // 5. Dynamic WordPress Day Trip Pages (/trips/[slug]/)
   const dayTripPages: MetadataRoute.Sitemap = dayTripSlugs.map((slug) => ({
-    url: `${siteUrl}/trips/${slug}`,
+    url: `${siteUrl}/trips/${slug}/`,
     lastModified: new Date(),
     changeFrequency: "weekly",
     priority: 0.7,
   }));
 
-  // 6. Dynamic WordPress Blog Pages (/blog/[slug])
+  // 6. Dynamic WordPress Blog Pages (/blog/[slug]/)
   const blogPages: MetadataRoute.Sitemap = blogSlugs.map((slug) => ({
-    url: `${siteUrl}/blog/${slug}`,
+    url: `${siteUrl}/blog/${slug}/`,
     lastModified: new Date(),
     changeFrequency: "monthly",
     priority: 0.6,
