@@ -21,16 +21,16 @@ export const metadata: Metadata = {
   description:
     "Private Sahara desert trips, old imperial cities, Atlas Mountains, and custom Morocco travel itineraries from Marrakech, Casablanca, Fes, Tangier, and Agadir.",
   
-  // 🟢 ADDED: Global OpenGraph Site Name for Google & Social Media
+  // 🟢 Global OpenGraph Site Name for Google & Social Media
   openGraph: {
     siteName: "Vacations to Morocco",
     type: "website",
     locale: "en_US",
   },
 
-  // 🟢 GOOGLE SEARCH CONSOLE VERIFICATION
+  // 🟢 GOOGLE SEARCH CONSOLE VERIFICATION (UPDATED)
   verification: {
-    google: "2I05gkyBAKNwWhDloavPyZwPVUuVUSZuEONh6pvMbSE",
+    google: "PtNlaZwNbux-4Eybp9ZZmXH9Dp6gDFTsLA2ibI6F8aA",
   },
 };
 
@@ -44,7 +44,7 @@ export default function RootLayout({
         <link rel="preconnect" href="https://images.unsplash.com" crossOrigin="anonymous" />
         <link rel="dns-prefetch" href="https://images.unsplash.com" />
 
-        {/* 🟢 ADDED: Structured Data telling Google your Site Name */}
+        {/* 🟢 Structured Data telling Google your Site Name */}
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(siteNameSchema) }}
