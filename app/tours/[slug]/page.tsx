@@ -4,8 +4,9 @@ import TourTemplate from "@/components/tours/TourTemplate";
 import SingleTourJsonLd from "@/components/seo/SingleTourJsonLd";
 import { getTourBySlug, getAllTourSlugs } from "@/lib/wordpress";
 
-// Force all tour pages to be pre-built (fixes 404 on static export)
-export const dynamicParams = false;
+// 🟢 Allow dynamic rendering fallback if a slug isn't pre-built
+export const dynamicParams = true;
+export const revalidate = 60; // Refresh data every 60 seconds
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -39,7 +40,7 @@ export async function generateStaticParams(): Promise<{ slug: string }[]> {
   return [];
 }
 
-// 2. Dynamic SEO Metadata (Automatically takes Image 1 for Twitter & Social Cards)
+// 2. Dynamic SEO Metadata
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   try {
     const resolvedParams = await params;
@@ -56,7 +57,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
     const canonicalUrl = `${SITE_URL}/tours/${cleanSlug}/`;
 
-    // 🌟 AUTOMATIC IMAGE 1 SELECTION FOR TWITTER & SOCIAL SHARING
     const rawImage1 =
       (Array.isArray(tour.images) && tour.images.length > 0 && tour.images[0]) ||
       tour.socialImage ||
@@ -97,7 +97,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         card: "summary_large_image",
         title: seoTitle,
         description: seoDescription,
-        images: [twitterOgImage], // 🌟 Uses Image 1 automatically
+        images: [twitterOgImage],
       },
     };
   } catch (error) {
