@@ -12,8 +12,9 @@ const WP_API_URL = (
 ).replace(/\/$/, "");
 
 const SITE_DOMAIN = "https://vacationstomorocco.com";
-const DEFAULT_TOUR_IMAGE = `${SITE_DOMAIN}/picture/all-morocco-tours.webp`;
-const CMS_HOSTNAME = process.env.NEXT_PUBLIC_WP_HOSTNAME || "cms.vacationstomorocco.com";
+const DEFAULT_TOUR_IMAGE = `${SITE_DOMAIN}/picture/fes-to-merzouga-desert-tours.webp`;
+const CMS_HOSTNAME =
+  process.env.NEXT_PUBLIC_WP_HOSTNAME || "cms.vacationstomorocco.com";
 
 export interface ExtendedTourData extends TourData {
   startLocation: string;
@@ -52,65 +53,65 @@ export const DESTINATIONS_CONFIG: Record<
   marrakech: {
     cityName: "Marrakech",
     eyebrow: "Excursions & Sahara Trips From Marrakech",
-    title: "Best Morocco Trips from Marrakech",
+    title: "Best Morocco Tours from Marrakech",
     description:
-      "Marrakech is the primary gateway for desert exploration. Depart on 3 to 10-day private routes traversing the High Atlas Mountains, historic kasbahs, and the grand dunes of Merzouga.",
+      "Marrakech is the primary gateway for desert exploration. Depart on private routes traversing the High Atlas Mountains, historic Kasbahs, and the grand dunes of Merzouga.",
   },
   fes: {
     cityName: "Fes",
     eyebrow: "Cultural & Desert Departures From Fes",
-    title: "Best Morocco Trips from Fes",
+    title: "Best Morocco Tours from Fes",
     description:
       "Depart from Morocco's spiritual heartland. These custom itineraries connect Fes's ancient medieval medina to the blue alleys of Chefchaouen, Middle Atlas cedar forests, and the Sahara.",
   },
   tangier: {
     cityName: "Tangier",
     eyebrow: "Northern Heritage & Imperial Routes From Tangier",
-    title: "Best Morocco Trips from Tangier",
+    title: "Best Morocco Tours from Tangier",
     description:
-      "Cross the Strait of Gibraltar and begin your journey where Mediterranean breezes meet Atlantic coastlines. Explore Chefchaouen, old imperial Fes, and south toward Marrakech.",
+      "Cross the Strait of Gibraltar and begin your journey where Mediterranean breezes meet Atlantic coastlines. Explore Chefchaouen, imperial Fes, and south toward Marrakech.",
   },
   casablanca: {
     cityName: "Casablanca",
-    eyebrow: "Grand Cross-Country Loops From Casablanca",
-    title: "Best Morocco Trips from Casablanca",
+    eyebrow: "Grand Cross-Country loops From Casablanca",
+    title: "Best Morocco Tours from Casablanca",
     description:
-      "Begin your Moroccan voyage at the nation's premier international transit hub. Ideal for extensive grand loops connecting old imperial cities, coastal gems, and the deep desert.",
+      "Begin your Moroccan voyage at the nation's premier international transit hub. Ideal for extensive grand loops connecting imperial cities, coastal gems, and the deep desert.",
   },
   agadir: {
     cityName: "Agadir",
     eyebrow: "Southern Coast & Anti-Atlas Adventures From Agadir",
-    title: "Best Morocco Trips from Agadir",
+    title: "Best Morocco Tours from Agadir",
     description:
-      "Combine dynamic seaside relaxation with historic southern desert trails. These trips explore Paradise Valley, the Anti-Atlas mountains, silver markets of Tiznit, and Sahara escapes.",
+      "Combine dynamic seaside relaxation with historic southern desert trails. These tours explore Paradise Valley, the Anti-Atlas mountains, silver markets of Tiznit, and Sahara escapes.",
   },
   errachidia: {
     cityName: "Errachidia",
     eyebrow: "Direct Desert Expeditions From Errachidia",
-    title: "Best Morocco Trips from Errachidia",
+    title: "Best Morocco Tours from Errachidia",
     description:
       "Skip the long overland drives. Land directly at Moulay Ali Cherif Airport in Errachidia and enjoy immediate premium access to the towering dunes of Merzouga and Erg Chebbi.",
   },
   essaouira: {
     cityName: "Essaouira",
     eyebrow: "Atlantic Coast & Cultural Loops From Essaouira",
-    title: "Best Morocco Trips from Essaouira",
+    title: "Best Morocco Tours from Essaouira",
     description:
-      "Known as the wind city of Africa, Essaouira is the perfect point to begin relaxed journeys blending historic Portuguese coastal fortifications with inland desert loops.",
+      "Known as the wind city of Africa, Essaouira is the perfect point to begin relaxed journeys blending historic Portuguese coastal fortification tours with inland desert loops.",
   },
   ouarzazate: {
     cityName: "Ouarzazate",
     eyebrow: "Hollywood Desert Trails From Ouarzazate",
-    title: "Best Morocco Trips from Ouarzazate",
+    title: "Best Morocco Tours from Ouarzazate",
     description:
       "Step into the gateway of the Sahara. Start directly in Morocco's cinematic capital to explore ancient Ait Ben Haddou, the Valley of Roses, and nearby Todra and Dades gorges.",
   },
   rabat: {
     cityName: "Rabat",
     eyebrow: "Diplomatic Coastal & Historical Routes From Rabat",
-    title: "Best Morocco Trips from Rabat",
+    title: "Best Morocco Tours from Rabat",
     description:
-      "Depart from Morocco's green capital. Blending modern design with historic Almohad ruins, these trips guide you smoothly through northern coastlines, Chefchaouen, and Fes.",
+      "Depart from Morocco's green capital. Blending modern design with historic Almohad ruins, these tours guide you smoothly through northern coastlines, Chefchaouen, and Fes.",
   },
 };
 
@@ -140,11 +141,6 @@ function cleanImageUrl(imgStr: string): string | null {
       .replace(
         "://vacationstomorocco.com/wp-content",
         `://${CMS_HOSTNAME}/wp-content`
-      )
-      .replace("://www.moroccantourcompany.com", `://${CMS_HOSTNAME}`)
-      .replace(
-        "://moroccantourcompany.com/wp-content",
-        `://${CMS_HOSTNAME}/wp-content`
       );
   }
 
@@ -159,9 +155,6 @@ function cleanImageUrl(imgStr: string): string | null {
   return null;
 }
 
-/**
- * Preloads Media IDs in bulk API requests to avoid server timeouts.
- */
 async function preloadMediaCache(ids: number[]) {
   const missingIds = Array.from(new Set(ids)).filter(
     (id) => id > 0 && !mediaCache.has(id)
@@ -204,10 +197,6 @@ async function preloadMediaCache(ids: number[]) {
   }
 }
 
-/**
- * Resolves single image ID, Object, or String URL.
- * Falls back to direct /media/{id} request if not in cache.
- */
 async function resolveSingleImage(img: any): Promise<string | null> {
   if (!img) return null;
 
@@ -215,17 +204,16 @@ async function resolveSingleImage(img: any): Promise<string | null> {
     typeof img === "number"
       ? img
       : typeof img === "string" && /^\d+$/.test(img.trim())
-        ? Number(img.trim())
-        : typeof img === "object" && (img.ID || img.id)
-          ? Number(img.ID || img.id)
-          : null;
+      ? Number(img.trim())
+      : typeof img === "object" && (img.ID || img.id)
+      ? Number(img.ID || img.id)
+      : null;
 
   if (numId && numId > 0) {
     if (mediaCache.has(numId)) {
       return mediaCache.get(numId) || null;
     }
 
-    // Direct single media fetch fallback
     try {
       const res = await fetch(`${WP_API_URL}/media/${numId}`, {
         headers: DEFAULT_HEADERS,
@@ -294,7 +282,8 @@ async function fetchFromEndpoint(endpoint: string, queryStr: string = "") {
 }
 
 async function fetchToursFromWP(queryStr: string = "") {
-  const endpoints = ["tours", "tour", "trips", "trip"];
+  // Checks custom post types AND standard posts
+  const endpoints = ["tours", "tour", "trips", "trip", "posts"];
   const results = await Promise.all(
     endpoints.map((ep) => fetchFromEndpoint(ep, queryStr))
   );
@@ -358,7 +347,6 @@ export async function getAllTours(): Promise<ExtendedTourData[]> {
     const data = await fetchToursFromWP("per_page=100&_embed");
     if (!Array.isArray(data) || data.length === 0) return [];
 
-    // Collect Media IDs for Bulk Preloading
     const allMediaIds = new Set<number>();
     for (const wp of data) {
       const acf = wp?.acf || {};
@@ -382,18 +370,16 @@ export async function getAllTours(): Promise<ExtendedTourData[]> {
           typeof item === "number"
             ? item
             : typeof item === "string" && /^\d+$/.test(item.trim())
-              ? Number(item.trim())
-              : typeof item === "object" && (item?.ID || item?.id)
-                ? Number(item.ID || item.id)
-                : null;
+            ? Number(item.trim())
+            : typeof item === "object" && (item?.ID || item?.id)
+            ? Number(item.ID || item.id)
+            : null;
         if (numId && numId > 0) allMediaIds.add(numId);
       }
     }
 
-    // Bulk Preload Media IDs
     await preloadMediaCache(Array.from(allMediaIds));
 
-    // Map All WordPress Tours
     const rawMapped = await Promise.all(
       data.map(async (wp) => {
         try {
@@ -411,7 +397,7 @@ export async function getAllTours(): Promise<ExtendedTourData[]> {
 
     const validTours = validPairs.map((p) => p.tour);
 
-    // Resolve Related Tours (In-Memory) — link/card logic unchanged
+    // Resolve Related Tours
     for (let i = 0; i < validPairs.length; i++) {
       const { tour, rawWp } = validPairs[i];
       const acf = rawWp.acf || {};
@@ -435,8 +421,8 @@ export async function getAllTours(): Promise<ExtendedTourData[]> {
             typeof item === "number"
               ? item
               : typeof item === "string" && /^\d+$/.test(item.trim())
-                ? Number(item.trim())
-                : null;
+              ? Number(item.trim())
+              : null;
 
           if (numId) {
             match = validPairs.find((p) => p.rawWp.id === numId)?.tour;
@@ -481,7 +467,6 @@ export async function getAllTours(): Promise<ExtendedTourData[]> {
         }
       }
 
-      // Auto-fill remaining related tours up to 3
       if (resolved.length < 3) {
         const currentCity = (tour.startLocation || "").toLowerCase();
         const sameCityTours = validTours.filter(
@@ -597,7 +582,6 @@ export async function getDayTripSlugs(): Promise<string[]> {
   }
 }
 
-// BLOG POST HELPERS
 export async function getAllPosts(): Promise<BlogPostData[]> {
   if (postsBuildCache) {
     return postsBuildCache;
@@ -852,25 +836,25 @@ async function mapWordPressToTour(wp: any): Promise<ExtendedTourData> {
   if (!wp || typeof wp !== "object") {
     return {
       slug: "tour",
-      seoTitle: "Morocco Private Trip",
-      seoDescription: "Private Morocco Trip",
+      seoTitle: "Morocco Private Tour",
+      seoDescription: "Private Morocco Tour",
       socialImage: DEFAULT_TOUR_IMAGE,
       datePublished: new Date().toISOString(),
       dateModified: new Date().toISOString(),
       tourPrice: 0,
       tourCurrency: "EUR",
-      title: "Morocco Private Trip",
+      title: "Morocco Private Tour",
       location: "Morocco",
       startLocation: "Morocco",
       endLocation: "Morocco",
       duration: "1 Day",
       durationISO: "P1D",
-      groupSize: "Private trip",
+      groupSize: "Private tour",
       languages: "English-speaking driver",
       tourType: "Private Morocco Day Trip",
       images: [DEFAULT_TOUR_IMAGE],
-      imageAlts: ["Morocco Private Trip"],
-      quickAnswer: "Private Morocco Trip",
+      imageAlts: ["Morocco Private Tour"],
+      quickAnswer: "Private Morocco Tour",
       overviewHtml: "",
       overviewParagraphs: [],
       quickFacts: [],
@@ -881,7 +865,7 @@ async function mapWordPressToTour(wp: any): Promise<ExtendedTourData> {
       faqItems: [],
       relatedTours: [],
       badges: [],
-      whatsappMessage: "Hello, I am interested in a Morocco trip.",
+      whatsappMessage: "Hello, I am interested in a Morocco tour.",
     };
   }
 
@@ -890,7 +874,7 @@ async function mapWordPressToTour(wp: any): Promise<ExtendedTourData> {
   const slug = cleanSlugString(wp.slug || wp.post_name || "tour");
   const title = rawTitle || beautifySlug(slug);
 
-  // 1) RESOLVE IMAGE 1: FEATURED IMAGE (HERO)
+  // 1) HERO IMAGE
   const heroCandidates = [
     wp.featured_image_url,
     wp._embedded?.["wp:featuredmedia"]?.[0],
@@ -909,7 +893,7 @@ async function mapWordPressToTour(wp: any): Promise<ExtendedTourData> {
     }
   }
 
-  // 2) RESOLVE IMAGES 2 TO 6: ACF FIELDS (tour_image_2 ... tour_image_6)
+  // 2) GALLERY IMAGES
   const galleryCandidates = [
     acf.tour_image_2,
     acf.tour_image_3,
@@ -926,7 +910,6 @@ async function mapWordPressToTour(wp: any): Promise<ExtendedTourData> {
     galleryCandidates.map((cand) => resolveSingleImage(cand).catch(() => null))
   );
 
-  // 3) COMBINE HERO (INDEX 0) + GALLERY IMAGES (INDEX 1 TO 5)
   const allResolvedImages: string[] = [];
 
   if (heroImageUrl) {
@@ -967,7 +950,7 @@ async function mapWordPressToTour(wp: any): Promise<ExtendedTourData> {
   const whyChooseThisTour = parseWhyChooseHtml(acf.why_choose_this_tour);
 
   const badges: TourBadge[] = [
-    { text: "Private Morocco trip", color: "emerald" },
+    { text: "Private Morocco tour", color: "emerald" },
   ];
   if (startLocation && endLocation)
     badges.push({
@@ -1001,7 +984,7 @@ async function mapWordPressToTour(wp: any): Promise<ExtendedTourData> {
     endLocation,
     duration,
     durationISO: guessDurationISO(duration),
-    groupSize: stripAllTags(acf.group_size) || "Private trip",
+    groupSize: stripAllTags(acf.group_size) || "Private tour",
     languages: "English-speaking driver",
     tourType: "Private Morocco Day Trip",
     images,
@@ -1030,7 +1013,7 @@ async function mapWordPressToTour(wp: any): Promise<ExtendedTourData> {
 }
 
 function beautifySlug(slug?: string): string {
-  if (!slug || typeof slug !== "string") return "Morocco Trip";
+  if (!slug || typeof slug !== "string") return "Morocco Tour";
   const smallWords = new Set([
     "a",
     "an",
@@ -1091,8 +1074,7 @@ function sanitizeHtml(html?: string): string {
   let s = decodeEntities(String(html));
   s = s
     .replace(/https?:\/\/localhost:3000/gi, "")
-    .replace(/https?:\/\/(www\.)?vacationstomorocco\.com/gi, "")
-    .replace(/https?:\/\/(www\.)?moroccantourcompany\.com/gi, "");
+    .replace(/https?:\/\/(www\.)?vacationstomorocco\.com/gi, "");
   s = s
     .replace(/<script[\s\S]*?>[\s\S]*?<\/script>/gi, "")
     .replace(/on\w+\s*=\s*["'][^"']*["']/gi, "")
@@ -1115,7 +1097,6 @@ function sanitizeHtml(html?: string): string {
     }
   );
 
-  // ALLOW ALL TABLE TAGS, FIGURES, DIVS, AND SPANS
   s = s.replace(
     /<\/?(?!a\b|strong\b|b\b|em\b|i\b|br\b|p\b|ul\b|ol\b|li\b|h[1-6]\b|table\b|thead\b|tbody\b|tfoot\b|tr\b|th\b|td\b|figure\b|figcaption\b|div\b|span\b)[a-z][^>]*>/gi,
     ""

@@ -1,5 +1,5 @@
 // lib/wp.ts
-// WordPress helpers for Next.js STATIC EXPORT (output: "export").
+// WordPress helpers for Next.js App Router (vacationstomorocco.com)
 
 import {
   getAllTours,
