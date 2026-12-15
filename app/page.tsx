@@ -3,13 +3,13 @@ import Link from "next/link";
 import Image from "next/image";
 
 // 👇 YOUR HERO PICTURE 👇
-const HERO_IMAGE = "/picture/vacations-to-morocco.webp";
+const HERO_IMAGE = "/picture/morocco travels.jpeg";
 
 export const metadata: Metadata = {
   title: "Vacations to Morocco | Private Trips & Sahara Desert Holidays",
   description:
     "Plan your perfect Morocco vacation. Private Sahara desert trips, old imperial cities, Atlas Mountains, and custom itineraries from Marrakech, Fes, Tangier, Casablanca, and Agadir. Local team, clear prices.",
-  alternates: { canonical: "/" },
+  alternates: { canonical: "https://vacationstomorocco.com/" },
   openGraph: {
     title: "Vacations to Morocco | Private Trips & Sahara Desert Holidays",
     description:
@@ -18,7 +18,7 @@ export const metadata: Metadata = {
     siteName: "Vacations to Morocco",
     locale: "en_US",
     type: "website",
-    images: [{ url: HERO_IMAGE, width: 1200, height: 630 }],
+    images: [{ url: HERO_IMAGE, width: 100, height: 30 }],
   },
   twitter: {
     card: "summary_large_image",
@@ -51,7 +51,7 @@ const tours = [
     from: "From Fez",
     desc: "Explore historic Fes, cedar forests, and Merzouga dunes before journeying through Todra Gorge and over the Atlas to Marrakech.",
     duration: "6 days",
-    image: "/picture/3-days-desert-tour-from-marrakech.webp",
+    image: "/picture/8-days-morocco-tour-from-casablanca.webp",
     href: "/tours/6-days-imperial-cities-tour-from-fez-to-marrakech/",
   },
   {
@@ -59,7 +59,7 @@ const tours = [
     from: "From Fes",
     desc: "A relaxed pace through Ziz Valley palm groves, overnight Sahara glamping under starry skies, Todra Gorge, and High Atlas passes.",
     duration: "4 days",
-    image: "/picture/morocco-desert-tour.webp",
+    image: "/picture/10-day-morocco-itinerary-from-casablanca-to-marrakech.webp",
     href: "/tours/4-days-desert-tour-from-fes-to-marrakech",
   },
   {
@@ -67,7 +67,7 @@ const tours = [
     from: "From Agadir",
     desc: "Travel from the Atlantic coast through walled Taroudant to the golden dunes of Merzouga, ancient kasbahs, and vibrant Marrakech.",
     duration: "6 days",
-    image: "/picture/10-day-morocco-itinerary-from-casablanca-to-marrakech.webp",
+    image: "/picture/morocco-desert-tour.webp",
     href: "/tours/6-days-desert-tour-from-agadir-to-marrakech/",
   },
   {
@@ -131,9 +131,68 @@ const blogPosts = [
   },
 ];
 
+// 💬 SEO FAQ ARRAY (High Google Search Volume questions)
+const faqs = [
+  {
+    question: "How many days are ideal for a vacation to Morocco?",
+    answer:
+      "For a complete vacation to Morocco, 7 to 10 days is the recommended duration. This allows you to explore imperial cities like Marrakech and Fes, cross the High Atlas Mountains, and enjoy a private desert tour in the Sahara (Merzouga) without rushing. If you have only 3 to 4 days, a desert trip between Marrakech and Fes is ideal.",
+  },
+  {
+    question: "When is the best time to visit Morocco?",
+    answer:
+      "Spring (March to May) and Autumn (September to November) offer the best weather for Morocco vacations. Temperatures are pleasant for sightseeing in historic medinas and comfortable for overnight glamping in the Sahara Desert. Winter is mild during the day but cold at night in the desert, while summer is ideal for coastal cities like Essaouira and Tangier.",
+  },
+  {
+    question: "Is it safe to travel to Morocco?",
+    answer:
+      "Yes, Morocco is widely considered a safe and welcoming destination for international travelers, solo women, and families. With our private tours, you travel with a trusted English-speaking local driver, stay in verified riads, and have 24/7 support throughout your journey.",
+  },
+  {
+    question: "Why should I book a private Morocco tour instead of a group tour?",
+    answer:
+      "A private tour gives you complete freedom: you choose your travel dates, control the daily pace, stop whenever you wish for photos or breaks, and enjoy private, air-conditioned transport. You also stay in boutique riads tailored to your style rather than large group hotels.",
+  },
+  {
+    question: "Can we start our trip from Marrakech, Casablanca, or Tangier?",
+    answer:
+      "Yes, all our Morocco itineraries can start or end in any city, including Marrakech, Casablanca, Fes, Tangier, and Agadir. We can pick you up directly from any airport, train station, or hotel and customize the route to match your flight details.",
+  },
+  {
+    question: "What is included in your Morocco vacation packages?",
+    answer:
+      "Our private tour packages generally include private air-conditioned transport, a dedicated English-speaking driver/guide, handpicked riad accommodations, luxury Sahara desert camp glamping, camel treks, daily breakfasts, and select dinners in the desert. We provide clear, transparent pricing with zero hidden fees.",
+  },
+  {
+    question: "How can I customize my private Morocco itinerary?",
+    answer:
+      "You can easily customize any route by contacting our local team. Whether you want to add cooking classes, hot air balloon flights in Marrakech, guided medina walking tours, or hiking in the High Atlas, we tailor every detail to your preferences.",
+  },
+];
+
 export default function HomePage() {
+  // Google JSON-LD Structured Data for FAQ
+  const faqSchema = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faqs.map((item) => ({
+      "@type": "Question",
+      name: item.question,
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: item.answer,
+      },
+    })),
+  };
+
   return (
     <div className="refresh-home">
+      {/* Schema Injection for Google */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
+      />
+
       <style
         dangerouslySetInnerHTML={{
           __html: `
@@ -171,14 +230,14 @@ export default function HomePage() {
           color: #5f3e1c;
         }
 
-        /* ===== HERO STYLING (ALIGNED LEFT) ===== */
+        /* ===== HERO STYLING ===== */
         .refresh-hero {
           position: relative;
-          min-height: 88vh;
+          min-height: 66vh;
           display: flex;
           align-items: center;
           justify-content: flex-start;
-          padding: 120px 24px 70px clamp(24px, 5vw, 64px);
+          padding: 110px 14px 50px clamp(14px, 3vw, 44px);
           overflow: hidden;
           background-color: #12100e;
         }
@@ -302,7 +361,7 @@ export default function HomePage() {
           margin: 0 0 18px 0;
         }
 
-        /* ===== TOUR CARDS STYLING ===== */
+        /* ===== TOUR CARDS ===== */
         .refresh-tours {
           background: #faf8f5;
         }
@@ -395,7 +454,7 @@ export default function HomePage() {
           gap: 6px;
         }
 
-        /* ===== Destination horizontal scroll ===== */
+        /* ===== DESTINATIONS SCROLL ===== */
         .refresh-place-scroll {
           width: 100%;
           overflow-x: auto;
@@ -546,7 +605,7 @@ export default function HomePage() {
           line-height: 1.6;
         }
 
-        /* ===== Top Blog section ===== */
+        /* ===== TOP BLOG SECTION ===== */
         .top-blog-section {
           background: #f7f3ec;
           padding: 80px 0 90px;
@@ -679,7 +738,92 @@ export default function HomePage() {
           color: #6e4c2a;
         }
 
-        /* ===== BOTTOM CTA ===== */
+        /* ===== FAQ SECTION (GOOGLE SEO OPTIMIZED) ===== */
+        .refresh-faq {
+          background: #ffffff;
+          padding: 85px 0;
+          border-top: 1px solid #ede7df;
+        }
+        .refresh-faq-header {
+          margin-bottom: 36px;
+          max-width: 780px;
+        }
+        .refresh-faq-header h2 {
+          font-family: Georgia, "Times New Roman", serif;
+          font-size: clamp(2.2rem, 4.2vw, 3.2rem);
+          margin: 6px 0 14px 0;
+          color: #1a1a1a;
+          font-weight: 400;
+        }
+        .refresh-faq-header h2 em {
+          color: #9A723D;
+          font-style: italic;
+        }
+        .refresh-faq-header p {
+          color: #5a554e;
+          font-size: 1.05rem;
+          line-height: 1.7;
+          margin: 0;
+        }
+        .refresh-faq-list {
+          display: flex;
+          flex-direction: column;
+          gap: 14px;
+        }
+        .refresh-faq-item {
+          background: #faf8f5;
+          border: 1px solid #ede7df;
+          border-radius: 12px;
+          overflow: hidden;
+          transition: border-color 0.2s ease, background 0.2s ease;
+        }
+        .refresh-faq-item[open] {
+          background: #ffffff;
+          border-color: #d89b53;
+          box-shadow: 0 4px 18px rgba(0, 0, 0, 0.04);
+        }
+        .refresh-faq-item summary {
+          padding: 22px 24px;
+          font-size: 1.08rem;
+          font-weight: 700;
+          color: #1a1a1a;
+          cursor: pointer;
+          list-style: none;
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          gap: 16px;
+        }
+        .refresh-faq-item summary::-webkit-details-marker {
+          display: none;
+        }
+        .refresh-faq-icon {
+          flex-shrink: 0;
+          width: 28px;
+          height: 28px;
+          border-radius: 50%;
+          background: #ede7df;
+          color: #1a1a1a;
+          display: grid;
+          place-items: center;
+          font-size: 1.2rem;
+          font-weight: 400;
+          line-height: 1;
+          transition: transform 0.25s ease, background-color 0.2s ease, color 0.2s ease;
+        }
+        .refresh-faq-item[open] .refresh-faq-icon {
+          transform: rotate(45deg);
+          background: #d89b53;
+          color: #1c140e;
+        }
+        .refresh-faq-body {
+          padding: 0 24px 22px 24px;
+          color: #5c564e;
+          font-size: 1rem;
+          line-height: 1.75;
+        }
+
+        /* ===== FINAL BOTTOM CTA ===== */
         .refresh-cta {
           padding: 85px 24px;
           background: #faf8f5;
@@ -703,7 +847,7 @@ export default function HomePage() {
           line-height: 1.65;
         }
 
-        /* ===== MOBILE & TABLET RULES ===== */
+        /* ===== RESPONSIVE RULES ===== */
         @media (max-width: 992px) {
           .refresh-intro {
             grid-template-columns: 1fr;
@@ -777,6 +921,16 @@ export default function HomePage() {
           .refresh-place-card h3 { 
             font-size: 1.6rem; 
           }
+          .refresh-faq {
+            padding: 60px 0;
+          }
+          .refresh-faq-item summary {
+            padding: 18px 18px;
+            font-size: 1rem;
+          }
+          .refresh-faq-body {
+            padding: 0 18px 18px 18px;
+          }
         }
       `,
         }}
@@ -794,9 +948,7 @@ export default function HomePage() {
           <div className="refresh-eyebrow">
             <span className="refresh-dot" /> PRIVATE TRIPS · MADE IN MOROCCO
           </div>
-          <h1 id="home-heading">
-            Vacations to Morocco.
-          </h1>
+          <h1 id="home-heading">Vacations to Morocco.</h1>
           <p>
             Private trips across the Sahara Desert, old imperial cities, and Atlas Mountains.
             Planned by a local team, at your pace, with clear prices and no surprises.
@@ -849,7 +1001,7 @@ export default function HomePage() {
               From short desert breaks to longer adventures, find a trip that feels right for you.
             </p>
             <p style={{ fontSize: "1.02rem", lineHeight: 1.75, color: "#5a554e", margin: "0 0 20px", maxWidth: "100%" }}>
-              Whether you have three days for a quick Sahara desert getaway or two full weeks to explore old imperial cities, quiet mountain roads, and coastal Atlantic towns, our best Morocco trips are designed to show you the real character of the country. Travel in complete comfort with a dedicated private driver and modern vehicle, stay in handpicked boutique riads and desert camps, and enjoy flexible daily pacing that never feels rushed. Our local team lives here in Morocco and will put together a clear, custom plan so you can travel with help nearby from your first message to the last day.
+              Whether you have three days for a quick Sahara desert getaway or two full weeks to explore old imperial cities, quiet mountain roads, and coastal Atlantic towns, our best Morocco trips are designed to show you the real character of the country. Travel in complete comfort with a dedicated private driver and modern vehicle, stay in handpicked boutique riads and desert camps, and enjoy flexible daily pacing that never feels rushed.
             </p>
             <div style={{ display: "flex", justifyContent: "flex-end" }}>
               <Link className="refresh-inline" href="/morocco-tours">
@@ -1024,7 +1176,40 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ================= CTA ================= */}
+      {/* ================= FAQ SECTION (SEO & GOOGLE RANKING) ================= */}
+      <section className="refresh-faq" aria-labelledby="faq-heading">
+        <div className="refresh-wrap">
+          <div className="refresh-faq-header">
+            <span className="refresh-kicker">QUESTIONS & ANSWERS</span>
+            <h2 id="faq-heading">
+              Frequently Asked <em>Questions.</em>
+            </h2>
+            <p>
+              Everything you need to know about planning private vacations to Morocco, Sahara desert camps, local safety, and booking customized itineraries.
+            </p>
+          </div>
+
+          <div className="refresh-faq-list">
+            {faqs.map((faq, index) => (
+              <details
+                key={faq.question}
+                className="refresh-faq-item"
+                open={index === 0} // Opens the first question by default
+              >
+                <summary>
+                  <span>{faq.question}</span>
+                  <span className="refresh-faq-icon">+</span>
+                </summary>
+                <div className="refresh-faq-body">
+                  <p>{faq.answer}</p>
+                </div>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ================= FINAL CTA (Dreaming of Morocco?) ================= */}
       <section className="refresh-cta">
         <div className="refresh-wrap">
           <span className="refresh-kicker">YOUR NEXT STORY STARTS HERE</span>

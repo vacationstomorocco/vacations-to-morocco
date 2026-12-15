@@ -10,6 +10,7 @@ const WP_API_URL = (
 ).replace(/\/$/, "");
 
 // 1. Static Hubs and Landing Pages
+// ⚠️ Make sure every one of these returns 200 (not a redirect) and is not a duplicate of another.
 const STATIC_PATHS = [
   "",
   "/tours",
@@ -38,58 +39,57 @@ const TOUR_DEPARTURE_PATHS = [
   "/morocco-tours-from-tangier",
 ] as const;
 
-// --- Helper Functions to Fetch Slugs from WordPress ---
+type WpItem = { slug: string; lastModified?: Date };
 
-async function fetchTourSlugs(): Promise<string[]> {
-  try {
-    let res = await fetch(`${WP_API_URL}/tours?per_page=100`, { next: { revalidate: 3600 } });
-    if (!res.ok) {
-      res = await fetch(`${WP_API_URL}/tour?per_page=100`, { next: { revalidate: 3600 } });
-    }
-    if (!res.ok) {
-      res = await fetch(`${WP_API_URL}/posts?per_page=100`, { next: { revalidate: 3600 } });
-    }
-    if (!res.ok) return [];
+// --- Fetch slugs + real "last modified" dates from WordPress ---
+// Tries each endpoint in order (e.g. "tours" then "tour") and pages through
+// results, so you are not limited to the first 100 items.
+async function fetchItems(endpoints: string[]): Promise<WpItem[]> {
+  for (const endpoint of endpoints) {
+    const items: WpItem[] = [];
+    let endpointWorked = false;
 
-    const data = await res.json();
-    return Array.isArray(data)
-      ? data.map((t: any) => t?.slug || t?.post_name || "").filter(Boolean)
-      : [];
-  } catch {
-    return [];
+    for (let page = 1; page <= 10; page++) {
+      try {
+        const res = await fetch(
+          `${WP_API_URL}/${endpoint}?per_page=100&page=${page}&_fields=slug,modified_gmt`,
+          { next: { revalidate: 3600 } }
+        );
+        if (!res.ok) break;
+
+        const data = await res.json();
+        if (!Array.isArray(data)) break;
+
+        endpointWorked = true;
+        for (const t of data) {
+          const slug = t?.slug || t?.post_name || "";
+          if (!slug) continue;
+          const lastModified = t?.modified_gmt
+            ? new Date(`${t.modified_gmt}Z`)
+            : undefined;
+          items.push({
+            slug,
+            lastModified:
+              lastModified && !isNaN(lastModified.getTime()) ? lastModified : undefined,
+          });
+        }
+
+        if (data.length < 100) break;
+      } catch {
+        break;
+      }
+    }
+
+    if (endpointWorked) return items;
   }
+  return [];
 }
 
-async function fetchDayTripSlugs(): Promise<string[]> {
-  try {
-    let res = await fetch(`${WP_API_URL}/day-trips?per_page=100`, { next: { revalidate: 3600 } });
-    if (!res.ok) {
-      res = await fetch(`${WP_API_URL}/day-trip?per_page=100`, { next: { revalidate: 3600 } });
-    }
-    if (!res.ok) return [];
-
-    const data = await res.json();
-    return Array.isArray(data)
-      ? data.map((t: any) => t?.slug || t?.post_name || "").filter(Boolean)
-      : [];
-  } catch {
-    return [];
-  }
-}
-
-async function fetchBlogSlugs(): Promise<string[]> {
-  try {
-    const res = await fetch(`${WP_API_URL}/posts?per_page=100`, { next: { revalidate: 3600 } });
-    if (!res.ok) return [];
-
-    const data = await res.json();
-    return Array.isArray(data)
-      ? data.map((t: any) => t?.slug || t?.post_name || "").filter(Boolean)
-      : [];
-  } catch {
-    return [];
-  }
-}
+// 🟢 Tours: ONLY tour endpoints (the old code fell back to /posts, which put
+//    blog posts under /tours/ and created broken URLs in the sitemap)
+const fetchTours = () => fetchItems(["tours", "tour"]);
+const fetchDayTrips = () => fetchItems(["day-trips", "day-trip"]);
+const fetchBlogPosts = () => fetchItems(["posts"]);
 
 function getSiteUrl(): string {
   return (
@@ -97,22 +97,21 @@ function getSiteUrl(): string {
   ).replace(/\/+$/, "");
 }
 
-function normalizeSlugs(slugs: string[]): string[] {
-  return Array.from(
-    new Set(
-      slugs
-        .map((slug) => slug.trim().replace(/^\/+|\/+$/g, ""))
-        .filter((slug) => slug.length > 0)
-    )
-  );
+function normalizeItems(items: WpItem[]): WpItem[] {
+  const map = new Map<string, WpItem>();
+  for (const item of items) {
+    const slug = item.slug.trim().replace(/^\/+|\/+$/g, "");
+    if (slug) map.set(slug, { ...item, slug });
+  }
+  return Array.from(map.values());
 }
 
-function getSlugsFromResult(
-  result: PromiseSettledResult<string[]>,
+function getItemsFromResult(
+  result: PromiseSettledResult<WpItem[]>,
   label: string
-): string[] {
+): WpItem[] {
   if (result.status === "fulfilled") {
-    return normalizeSlugs(result.value);
+    return normalizeItems(result.value);
   }
   console.error(`[Sitemap] Unable to retrieve ${label}:`, result.reason);
   return [];
@@ -131,63 +130,45 @@ function removeDuplicateUrls(
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const siteUrl = getSiteUrl();
 
-  const [tourSlugsResult, dayTripSlugsResult, blogSlugsResult] =
-    await Promise.allSettled([
-      fetchTourSlugs(),
-      fetchDayTripSlugs(),
-      fetchBlogSlugs(),
-    ]);
+  const [toursResult, dayTripsResult, blogResult] = await Promise.allSettled([
+    fetchTours(),
+    fetchDayTrips(),
+    fetchBlogPosts(),
+  ]);
 
-  const tourSlugs = getSlugsFromResult(tourSlugsResult, "tour slugs");
-  const dayTripSlugs = getSlugsFromResult(dayTripSlugsResult, "day-trip slugs");
-  const blogSlugs = getSlugsFromResult(blogSlugsResult, "blog slugs");
+  const tours = getItemsFromResult(toursResult, "tours");
+  const dayTrips = getItemsFromResult(dayTripsResult, "day trips");
+  const blogPosts = getItemsFromResult(blogResult, "blog posts");
 
-  // 1. Static Hub & Landing Pages (with trailing slash)
+  // NOTE: Google ignores <priority> and <changefreq>, and only trusts <lastmod>
+  // if it is accurate. So static pages get no lastModified (instead of "now"),
+  // and WordPress pages get their real modified date.
+
   const staticPages: MetadataRoute.Sitemap = STATIC_PATHS.map((path) => ({
     url: path === "" ? `${siteUrl}/` : `${siteUrl}${path}/`,
-    lastModified: new Date(),
-    changeFrequency: "daily",
-    priority: path === "" ? 1.0 : 0.9,
   }));
 
-  // 2. City Destination Pages (/destinations/.../)
   const destinationPages: MetadataRoute.Sitemap = DESTINATION_PATHS.map((path) => ({
     url: `${siteUrl}${path}/`,
-    lastModified: new Date(),
-    changeFrequency: "weekly",
-    priority: 0.8,
   }));
 
-  // 3. Tour Departure Hub Pages (/morocco-tours-from-.../)
   const tourDeparturePages: MetadataRoute.Sitemap = TOUR_DEPARTURE_PATHS.map((path) => ({
     url: `${siteUrl}${path}/`,
-    lastModified: new Date(),
-    changeFrequency: "weekly",
-    priority: 0.8,
   }));
 
-  // 4. Dynamic WordPress Tour Pages (/tours/[slug]/)
-  const tourPages: MetadataRoute.Sitemap = tourSlugs.map((slug) => ({
-    url: `${siteUrl}/tours/${slug}/`,
-    lastModified: new Date(),
-    changeFrequency: "weekly",
-    priority: 0.8,
+  const tourPages: MetadataRoute.Sitemap = tours.map((t) => ({
+    url: `${siteUrl}/tours/${t.slug}/`,
+    lastModified: t.lastModified,
   }));
 
-  // 5. Dynamic WordPress Day Trip Pages (/trips/[slug]/)
-  const dayTripPages: MetadataRoute.Sitemap = dayTripSlugs.map((slug) => ({
-    url: `${siteUrl}/trips/${slug}/`,
-    lastModified: new Date(),
-    changeFrequency: "weekly",
-    priority: 0.7,
+  const dayTripPages: MetadataRoute.Sitemap = dayTrips.map((t) => ({
+    url: `${siteUrl}/trips/${t.slug}/`,
+    lastModified: t.lastModified,
   }));
 
-  // 6. Dynamic WordPress Blog Pages (/blog/[slug]/)
-  const blogPages: MetadataRoute.Sitemap = blogSlugs.map((slug) => ({
-    url: `${siteUrl}/blog/${slug}/`,
-    lastModified: new Date(),
-    changeFrequency: "monthly",
-    priority: 0.6,
+  const blogPages: MetadataRoute.Sitemap = blogPosts.map((t) => ({
+    url: `${siteUrl}/blog/${t.slug}/`,
+    lastModified: t.lastModified,
   }));
 
   return removeDuplicateUrls([

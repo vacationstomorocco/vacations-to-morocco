@@ -10,7 +10,7 @@ export default function Footer() {
         <div>
           <Link href="/" className="inline-block mb-6" aria-label="Vacations to Morocco home">
             <Image
-              src="/picture/unnamed (1).png"
+              src="/picture/vacations-to-morocco-logo.png"
               alt="Vacations to Morocco"
               width={200}
               height={70}

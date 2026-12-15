@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import OrganizationSchema from "@/components/OrganizationSchema"; // 🟢 NEW
 import "./globals.css";
 
 // 🟢 WebSite Schema for Google Site Name
@@ -10,6 +11,8 @@ const siteNameSchema = {
   "name": "Vacations to Morocco",
   "alternateName": ["Morocco Vacations"],
   "url": "https://vacationstomorocco.com/",
+  // 🟢 NEW: links this WebSite to the TravelAgency schema
+  "publisher": { "@id": "https://vacationstomorocco.com/#organization" },
 };
 
 export const metadata: Metadata = {
@@ -51,6 +54,9 @@ export default function RootLayout({
         />
       </head>
       <body>
+        {/* 🟢 NEW: TravelAgency / Organization structured data */}
+        <OrganizationSchema />
+
         <Header />
         <main>{children}</main>
         <Footer />

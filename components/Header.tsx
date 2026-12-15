@@ -114,7 +114,7 @@ export default function Header() {
           {/* Logo */}
           <Link href="/" className="flex items-center gap-2" aria-label="Vacations to Morocco home">
             <Image
-              src="/picture/unnamed (1).png"
+              src="/picture/vacations-to-morocco-logo.png"
               alt="Vacations to Morocco"
               width={180}
               height={60}
@@ -226,7 +226,7 @@ export default function Header() {
       >
         <div className="flex h-20 items-center justify-between border-b border-[#eee] px-6">
           <Image
-            src="/picture/unnamed (1).png"
+            src="/picture/vacations-to-morocco-logo.png"
             alt="Vacations to Morocco"
             width={120}
             height={40}

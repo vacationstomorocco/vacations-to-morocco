@@ -6,14 +6,16 @@ import type { ExtendedTourData } from "@/lib/wordpress";
 
 interface Props {
   tour: ExtendedTourData;
-  siteUrl: string;
+  siteUrl?: string;
 }
 
 const BRAND_NAME = "Vacations to Morocco";
 const WHATSAPP_NUMBER = "212668422869";
+const DEFAULT_SITE_URL = "https://vacationstomorocco.com";
 
 // Theme colors
 const THEME_GOLD = "#9A723D";
+const THEME_GOLD_ACCENT = "#d89b53";
 const THEME_TEXT = "#555555";
 const THEME_TITLE = "#111111"; // All titles black
 
@@ -42,6 +44,57 @@ function cleanHeadingTitle(title: string, wordToRemove: string): string {
 function cap(s: string) {
   if (!s) return s;
   return s.charAt(0).toUpperCase() + s.slice(1);
+}
+
+/** Removes HTML tags / entities so text is safe to use in JSON-LD. */
+function stripHtml(html: string): string {
+  return (html || "")
+    .replace(/<[^>]*>/g, " ")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&amp;/g, "&")
+    .replace(/&#8217;|&rsquo;/g, "'")
+    .replace(/&#8211;|&ndash;/g, "–")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/** Turns a WordPress tour (ACF relationship item OR REST API item) into a card. */
+function formatRelatedTour(item: any, idx: number) {
+  const title = item.post_title || item.title?.rendered || item.title || "Morocco Tour";
+  const slug = item.post_name || item.slug || `tour-${idx + 1}`;
+  const itemDuration =
+    item.acf?.duration ||
+    item.duration ||
+    (item.custom_fields?.duration ? item.custom_fields.duration[0] : "8 Days / 7 Nights");
+  const itemStart =
+    item.acf?.starting_city ||
+    item.acf?.start_city ||
+    item.startLocation ||
+    item.startCity ||
+    "From Marrakech";
+
+  let image = "/picture/all-morocco-tours.webp";
+  if (item._embedded?.["wp:featuredmedia"]?.[0]?.source_url) {
+    image = item._embedded["wp:featuredmedia"][0].source_url;
+  } else if (item.featured_image_url || item.image || item.acf?.featured_image) {
+    image = item.featured_image_url || item.image || item.acf?.featured_image;
+  }
+
+  let excerpt = item.post_excerpt || item.excerpt?.rendered || item.excerpt || "";
+  excerpt = excerpt.replace(/<[^>]*>/g, "").slice(0, 110) + "...";
+
+  return {
+    id: item.ID || item.id || idx,
+    title,
+    slug,
+    duration: itemDuration,
+    startCity: itemStart.startsWith("From ") ? itemStart : `From ${itemStart}`,
+    image,
+    excerpt:
+      excerpt.length > 10
+        ? excerpt
+        : "Experience a private journey through Morocco's most iconic landscapes, historic medinas, and golden dunes.",
+  };
 }
 
 /**
@@ -103,7 +156,7 @@ function extractDayHighlights(paragraphs: string[] = []) {
   return { highlights, cleanParagraphs };
 }
 
-export default function TourTemplate({ tour }: Props) {
+export default function TourTemplate({ tour, siteUrl }: Props) {
   const [openDay, setOpenDay] = useState<number | null>(0);
 
   const sym = money(tour.tourCurrency);
@@ -131,6 +184,116 @@ export default function TourTemplate({ tour }: Props) {
   while (galleryImages.length < 5) {
     galleryImages.push(baseImages[galleryImages.length % baseImages.length]);
   }
+
+  // ================= STRUCTURED DATA (JSON-LD) =================
+  const baseUrl = (siteUrl || DEFAULT_SITE_URL).replace(/\/$/, "");
+  const tourSlug = (tour as any).slug as string | undefined;
+  const tourUrl = tourSlug ? `${baseUrl}/tours/${tourSlug}` : baseUrl;
+  const absoluteImage = (src: string) =>
+    src.startsWith("http") ? src : `${baseUrl}${src.startsWith("/") ? "" : "/"}${src}`;
+
+  const tourDescription = stripHtml((tour.overviewParagraphs || []).join(" ")).slice(0, 300);
+
+  const tourJsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "TouristTrip",
+        "@id": `${tourUrl}#trip`,
+        name: tour.title,
+        ...(tourDescription ? { description: tourDescription } : {}),
+        url: tourUrl,
+        image: Array.from(new Set(galleryImages.slice(0, 5))).map(absoluteImage),
+        touristType: "Private trip",
+        inLanguage: "en",
+        provider: {
+          "@type": "TravelAgency",
+          name: BRAND_NAME,
+          url: baseUrl,
+          telephone: `+${WHATSAPP_NUMBER}`,
+        },
+        ...(tourPrice > 0 && tour.tourCurrency
+          ? {
+              offers: {
+                "@type": "Offer",
+                price: tourPrice,
+                priceCurrency: tour.tourCurrency,
+                availability: "https://schema.org/InStock",
+                url: tourUrl,
+              },
+            }
+          : {}),
+        ...(tour.itinerary && tour.itinerary.length > 0
+          ? {
+              itinerary: {
+                "@type": "ItemList",
+                itemListElement: tour.itinerary.map((d, i) => ({
+                  "@type": "ListItem",
+                  position: i + 1,
+                  name: stripHtml(d.title || `Day ${i + 1}`),
+                })),
+              },
+            }
+          : {}),
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: `${baseUrl}/` },
+          {
+            "@type": "ListItem",
+            position: 2,
+            name: "Morocco Tours",
+            item: `${baseUrl}/morocco-tours/`,
+          },
+          { "@type": "ListItem", position: 3, name: tour.title, item: tourUrl },
+        ],
+      },
+    ],
+  };
+  // =============================================================
+
+  // 1. Parse Tour Highlights from ACF or Tour object
+  const rawHighlights =
+    (tour as any).acf?.tour_highlights ||
+    (tour as any).acf?.highlights ||
+    (tour as any).tourHighlights ||
+    (tour as any).highlights;
+
+  let parsedHighlights: string[] = [];
+  if (Array.isArray(rawHighlights)) {
+    parsedHighlights = rawHighlights
+      .map((item: any) => {
+        if (typeof item === "string") return item.trim();
+        if (typeof item === "object" && item !== null) {
+          return (item.highlight || item.item || item.title || item.text || "").trim();
+        }
+        return "";
+      })
+      .filter(Boolean);
+  } else if (typeof rawHighlights === "string" && rawHighlights.trim()) {
+    parsedHighlights = rawHighlights
+      .replace(/<[^>]*>/g, "\n")
+      .split(/\r?\n/)
+      .map((s) => s.replace(/^[•\-\*\d\.\s]+/, "").trim())
+      .filter(Boolean);
+  }
+
+  // 2. Recommended tours: ONLY the ones you choose in WordPress (ACF field).
+  //    If nothing is chosen there, the "Recommended Morocco Itineraries" section is hidden.
+  //    Rendered directly (no useEffect) so the links are in the HTML Google reads.
+  const acfRelated =
+    (tour as any).acf?.related_tours ||
+    (tour as any).acf?.recommended_tours ||
+    (tour as any).relatedTours ||
+    (tour as any).related_tours;
+
+  const relatedToursList: any[] = Array.isArray(acfRelated)
+    ? acfRelated
+        .filter((item: any) => item && typeof item === "object")
+        .slice(0, 3)
+        .map(formatRelatedTour)
+    : [];
 
   const defaultWhyChoose = [
     {
@@ -212,7 +375,7 @@ export default function TourTemplate({ tour }: Props) {
     fontSize: "clamp(1.35rem, 2.4vw, 1.75rem)",
     fontWeight: 500,
     lineHeight: "1.3",
-    color: THEME_TITLE, // Black
+    color: THEME_TITLE,
     marginBottom: "14px",
     fontFamily: "Georgia, serif",
   };
@@ -221,7 +384,7 @@ export default function TourTemplate({ tour }: Props) {
     fontSize: "clamp(1.4rem, 2.6vw, 1.85rem)",
     fontWeight: 500,
     lineHeight: "1.3",
-    color: THEME_TITLE, // Black
+    color: THEME_TITLE,
     marginBottom: "16px",
     fontFamily: "Georgia, serif",
   };
@@ -230,7 +393,7 @@ export default function TourTemplate({ tour }: Props) {
     fontSize: "clamp(1.2rem, 2.2vw, 1.55rem)",
     fontWeight: 500,
     lineHeight: "1.35",
-    color: THEME_TITLE, // Black
+    color: THEME_TITLE,
     margin: "0 0 20px 0",
     fontFamily: "Georgia, serif",
   };
@@ -253,6 +416,14 @@ export default function TourTemplate({ tour }: Props) {
 
   return (
     <div style={{ background: "#fcfaf8", minHeight: "100vh" }}>
+      {/* Structured data for Google (not visible on the page) */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(tourJsonLd).replace(/</g, "\\u003c"),
+        }}
+      />
+
       <style
         dangerouslySetInnerHTML={{
           __html: `
@@ -310,6 +481,41 @@ export default function TourTemplate({ tour }: Props) {
         @media (max-width: 768px) {
           .hero-gallery { grid-template-columns: 1fr; grid-template-rows: 320px; height: auto; }
           .hero-side { display: none; }
+        }
+
+        /* HIGHLIGHTS SECTION (BETWEEN OVERVIEW AND ITINERARY) */
+        .tour-highlights-card {
+          border-left: 4px solid ${THEME_GOLD};
+        }
+        .tour-highlights-list {
+          list-style: none;
+          padding: 0;
+          margin: 0;
+          display: flex;
+          flex-direction: column;
+          gap: 14px;
+        }
+        .tour-highlight-item {
+          display: flex;
+          align-items: flex-start;
+          gap: 12px;
+          font-size: 1.02rem;
+          color: ${THEME_TEXT};
+          line-height: 1.6;
+        }
+        .tour-highlight-check {
+          flex-shrink: 0;
+          width: 22px;
+          height: 22px;
+          border-radius: 50%;
+          background: rgba(154, 114, 61, 0.12);
+          color: ${THEME_GOLD};
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          font-size: 13px;
+          font-weight: 800;
+          margin-top: 2px;
         }
 
         /* ACCORDION */
@@ -373,7 +579,7 @@ export default function TourTemplate({ tour }: Props) {
           margin-bottom: 0;
         }
 
-        /* HIGHLIGHTS */
+        /* DAY HIGHLIGHTS */
         .day-highlights-box {
           background-color: #FAF6F0;
           border-radius: 16px;
@@ -419,12 +625,133 @@ export default function TourTemplate({ tour }: Props) {
           font-weight: 700;
         }
 
+        /* RECOMMENDED TOURS SECTION (3 CARDS) */
+        .related-tours-section {
+          background: #f7f4ef;
+          border-top: 1px solid #eae3d9;
+          padding: 80px 0;
+          margin-top: 40px;
+        }
+        .related-tours-grid {
+          display: grid;
+          grid-template-columns: repeat(3, 1fr);
+          gap: 28px;
+          margin-top: 36px;
+        }
+        @media (max-width: 900px) {
+          .related-tours-grid { grid-template-columns: 1fr; max-width: 440px; margin-left: auto; margin-right: auto; }
+        }
+        .related-tour-card {
+          background: #ffffff;
+          border-radius: 16px;
+          overflow: hidden;
+          border: 1px solid #eaeaea;
+          box-shadow: 0 4px 20px rgba(0,0,0,0.03);
+          display: flex;
+          flex-direction: column;
+          transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+        .related-tour-card:hover {
+          transform: translateY(-4px);
+          box-shadow: 0 12px 28px rgba(0,0,0,0.08);
+        }
+        .related-card-img {
+          position: relative;
+          height: 220px;
+          width: 100%;
+        }
+        .related-card-img img {
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
+          display: block;
+        }
+        .related-num-badge {
+          position: absolute;
+          top: 12px;
+          left: 12px;
+          background: rgba(17, 17, 17, 0.85);
+          backdrop-filter: blur(4px);
+          color: #ffffff;
+          font-size: 11px;
+          font-weight: 600;
+          padding: 4px 8px;
+          border-radius: 4px;
+        }
+        .related-dur-badge {
+          position: absolute;
+          top: 12px;
+          right: 12px;
+          background: ${THEME_GOLD_ACCENT};
+          color: #ffffff;
+          font-size: 11px;
+          font-weight: 500;
+          padding: 4px 8px;
+          border-radius: 4px;
+        }
+        .related-card-body {
+          padding: 22px;
+          display: flex;
+          flex-direction: column;
+          flex: 1;
+        }
+        .related-start-city {
+          font-size: 11px;
+          text-transform: uppercase;
+          letter-spacing: 0.08em;
+          color: ${THEME_GOLD};
+          font-weight: 600;
+          margin-bottom: 6px;
+        }
+        .related-card-title {
+          font-family: Georgia, serif;
+          font-size: 1.18rem;
+          color: ${THEME_TITLE};
+          font-weight: 500;
+          line-height: 1.35;
+          margin: 0 0 10px 0;
+        }
+        .related-card-title a {
+          color: inherit;
+          text-decoration: none;
+        }
+        .related-card-title a:hover {
+          color: ${THEME_GOLD};
+        }
+        .related-card-desc {
+          font-size: 0.92rem;
+          color: ${THEME_TEXT};
+          line-height: 1.55;
+          margin: 0 0 18px 0;
+          flex: 1;
+          font-weight: 300;
+        }
+        .related-card-footer {
+          padding-top: 14px;
+          border-top: 1px solid #f2ebe1;
+        }
+        .related-card-link {
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+          color: ${THEME_GOLD};
+          font-size: 0.88rem;
+          font-weight: 600;
+          text-transform: uppercase;
+          letter-spacing: 0.04em;
+          text-decoration: none;
+          transition: gap 0.2s;
+        }
+        .related-card-link:hover {
+          gap: 10px;
+          color: ${THEME_TITLE};
+        }
+
         /* CTA */
         .cta-section {
           background: #f7f4ef;
           border-top: 1px solid #eae3d9;
           padding: 90px 0;
-          margin-top: 60px;
         }
         .cta-grid {
           display: grid;
@@ -514,7 +841,7 @@ export default function TourTemplate({ tour }: Props) {
             style={{
               fontSize: "clamp(1.6rem, 2.5vw, 2.2rem)",
               fontWeight: 500,
-              color: THEME_TITLE, // Black
+              color: THEME_TITLE,
               lineHeight: "1.3",
               marginBottom: "20px",
               fontFamily: "Georgia, serif",
@@ -565,7 +892,7 @@ export default function TourTemplate({ tour }: Props) {
       <section className="container pro-tour-layout" style={{ marginBottom: 40 }}>
         <div className="tour-detail-main">
           {/* 1. OVERVIEW */}
-          {tour.overviewParagraphs?.length > 0 && (
+          {tour.overviewParagraphs && tour.overviewParagraphs.length > 0 && (
             <section className="pro-card detail-section">
               <p className="eyebrow" style={eyebrowStyle}>
                 About this trip
@@ -582,8 +909,26 @@ export default function TourTemplate({ tour }: Props) {
             </section>
           )}
 
+          {/* 1.5 TOUR HIGHLIGHTS (Strictly Between Overview and Itinerary) */}
+          {parsedHighlights.length > 0 && (
+            <section className="pro-card detail-section tour-highlights-card">
+              <p className="eyebrow" style={eyebrowStyle}>
+                Highlights
+              </p>
+              <h2 style={standardH2Style}>Tour Highlights</h2>
+              <ul className="tour-highlights-list" style={{ marginTop: 20 }}>
+                {parsedHighlights.map((item, idx) => (
+                  <li key={idx} className="tour-highlight-item">
+                    <span className="tour-highlight-check">✓</span>
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
           {/* 2. ITINERARY + DAY HIGHLIGHTS */}
-          {tour.itinerary?.length > 0 ? (
+          {tour.itinerary && tour.itinerary.length > 0 ? (
             <section className="pro-card detail-section">
               <p className="eyebrow" style={eyebrowStyle}>
                 Day by day
@@ -792,7 +1137,7 @@ export default function TourTemplate({ tour }: Props) {
                       fontSize: "1.05rem",
                       fontWeight: 500,
                       margin: "0 0 10px 0",
-                      color: THEME_TITLE, // Black
+                      color: THEME_TITLE,
                       fontFamily: "Georgia, serif",
                     }}
                   >
@@ -838,7 +1183,7 @@ export default function TourTemplate({ tour }: Props) {
                       className="faq-question"
                       style={{
                         fontSize: "1.15rem",
-                        color: THEME_TITLE, // Black
+                        color: THEME_TITLE,
                         fontWeight: 500,
                         margin: "0 0 12px",
                         fontFamily: "Georgia, serif",
@@ -1279,6 +1624,52 @@ export default function TourTemplate({ tour }: Props) {
           </div>
         </aside>
       </section>
+
+      {/* ================= RECOMMENDED TOURS (3 CARDS CHOSEN FROM WORDPRESS) ================= */}
+      {relatedToursList.length > 0 && (
+        <section className="related-tours-section">
+          <div className="container">
+            <div style={{ textAlign: "center", maxWidth: 640, margin: "0 auto" }}>
+              <p style={{ ...eyebrowStyle, marginBottom: 6 }}>You May Also Like</p>
+              <h2 style={{ ...dynamicH2Style, fontSize: "clamp(1.7rem, 3vw, 2.2rem)", marginBottom: 12 }}>
+                Recommended Morocco Itineraries
+              </h2>
+              <p style={{ ...bodyTextStyle, fontSize: "0.98rem", margin: 0 }}>
+                Explore more hand-crafted routes or ask us to merge your favorite days together.
+              </p>
+            </div>
+
+            <div className="related-tours-grid">
+              {relatedToursList.map((item, idx) => {
+                const formattedIdx = String(idx + 1).padStart(2, "0");
+                return (
+                  <div key={item.id || idx} className="related-tour-card">
+                    <div className="related-card-img">
+                      <img src={item.image} alt={item.title} />
+                      <span className="related-num-badge">{formattedIdx}</span>
+                      <span className="related-dur-badge">{item.duration}</span>
+                    </div>
+
+                    <div className="related-card-body">
+                      <span className="related-start-city">{item.startCity}</span>
+                      <h3 className="related-card-title">
+                        <Link href={`/tours/${item.slug}`}>{item.title}</Link>
+                      </h3>
+                      <p className="related-card-desc">{item.excerpt}</p>
+
+                      <div className="related-card-footer">
+                        <Link href={`/tours/${item.slug}`} className="related-card-link">
+                          See this trip <span>↗</span>
+                        </Link>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* ================= CTA ================= */}
       <section className="cta-section">
