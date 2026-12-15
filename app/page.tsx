@@ -95,7 +95,7 @@ const blogPosts = [
       "Discover riads in Morocco, explore the best riads in Marrakech and Fes, and get help planning your stay with Vacations to Morocco.",
     date: "Oct 18, 2026",
     category: "Morocco Travel Tips",
-    image: "/picture/Marrakech.webp",
+    image: "/picture/moroccan riads.webp",
     href: "/blog/riads-in-morocco",
     tags: ["Best Riads in Marrakech", "Best Riads in Morocco", "Moroccan Riads"],
   },
