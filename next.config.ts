@@ -1,7 +1,27 @@
 import type { NextConfig } from "next";
 
+// Blog posts were once also published under /tours/ and /trips/.
+// Send those old links to the real blog page.
+const MOVED_BLOG_POSTS = [
+  "how-much-does-a-trip-to-morocco-cost",
+  "best-time-to-travel-to-morocco",
+  "is-it-safe-to-travel-to-morocco",
+  "morocco-walking-tour",
+  "camping-in-morocco",
+  "morocco-in-december",
+  "riads-in-morocco",
+].join("|");
+
 const nextConfig: NextConfig = {
   trailingSlash: true,
+
+  async redirects() {
+    return ["tours", "trips"].map((section) => ({
+      source: `/${section}/:slug(${MOVED_BLOG_POSTS})/`,
+      destination: "/blog/:slug/",
+      permanent: true,
+    }));
+  },
 
   compiler: {
     removeConsole: process.env.NODE_ENV === "production",
