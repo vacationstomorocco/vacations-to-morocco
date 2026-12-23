@@ -25,14 +25,15 @@ export default function BlogPostJsonLd({
   faqs = [],
 }: BlogPostJsonLdProps) {
   const SITE_URL = "https://vacationstomorocco.com";
-  const postUrl = `${SITE_URL}/blog/${slug}`;
+  const postUrl = `${SITE_URL}/blog/${slug}/`;
+  const isBrandAuthor = authorName === "Vacations to Morocco";
   const imageUrl = image.startsWith("http") ? image : `${SITE_URL}${image.startsWith("/") ? "" : "/"}${image}`;
 
   const graphItems: any[] = [
     // 1. Article / BlogPosting Schema
     {
       "@type": "BlogPosting",
-      "@id": `${postUrl}/#article`,
+      "@id": `${postUrl}#article`,
       "isPartOf": {
         "@type": "WebPage",
         "@id": postUrl,
@@ -49,18 +50,18 @@ export default function BlogPostJsonLd({
         "@id": postUrl,
       },
       "author": {
-        "@type": "Person",
+        "@type": isBrandAuthor ? "Organization" : "Person",
         "name": authorName,
-        "url": `${SITE_URL}/About-us`,
+        "url": `${SITE_URL}/about-us/`,
       },
       "publisher": {
         "@type": "TravelAgency",
-        "@id": `${SITE_URL}/#travel-agency`,
+        "@id": `${SITE_URL}/#organization`,
         "name": "Vacations to Morocco",
         "url": SITE_URL,
         "logo": {
           "@type": "ImageObject",
-          "url": `${SITE_URL}/picture/vacations-to-morocco.png`,
+          "url": `${SITE_URL}/picture/vacations-to-morocco-logo.png`,
         },
       },
       "inLanguage": "en-US",
@@ -69,7 +70,7 @@ export default function BlogPostJsonLd({
     // 2. Breadcrumb Schema
     {
       "@type": "BreadcrumbList",
-      "@id": `${postUrl}/#breadcrumb`,
+      "@id": `${postUrl}#breadcrumb`,
       "itemListElement": [
         {
           "@type": "ListItem",
@@ -81,7 +82,7 @@ export default function BlogPostJsonLd({
           "@type": "ListItem",
           "position": 2,
           "name": "Blog",
-          "item": `${SITE_URL}/blog`,
+          "item": `${SITE_URL}/blog/`,
         },
         {
           "@type": "ListItem",
@@ -97,7 +98,7 @@ export default function BlogPostJsonLd({
   if (faqs.length > 0) {
     graphItems.push({
       "@type": "FAQPage",
-      "@id": `${postUrl}/#faq`,
+      "@id": `${postUrl}#faq`,
       "mainEntity": faqs.map((faq) => ({
         "@type": "Question",
         "name": faq.question,
