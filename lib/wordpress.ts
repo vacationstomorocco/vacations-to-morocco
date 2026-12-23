@@ -282,8 +282,8 @@ async function fetchFromEndpoint(endpoint: string, queryStr: string = "") {
 }
 
 async function fetchToursFromWP(queryStr: string = "") {
-  // Checks custom post types AND standard posts
-  const endpoints = ["tours", "tour", "trips", "trip", "posts"];
+  // Only tour/trip post types (ACF). Blog posts are loaded by getAllPosts().
+  const endpoints = ["tours", "tour", "trips", "trip"];
   const results = await Promise.all(
     endpoints.map((ep) => fetchFromEndpoint(ep, queryStr))
   );
@@ -315,7 +315,7 @@ function cleanSlugString(rawSlug?: string): string {
   return clean;
 }
 
-function isDayTrip(tour: ExtendedTourData): boolean {
+export function isDayTrip(tour: ExtendedTourData): boolean {
   if (!tour) return false;
   const dur = (tour.duration || "").toLowerCase().trim();
   const title = (tour.title || "").toLowerCase().trim();
