@@ -351,6 +351,22 @@ export default async function DynamicBlogPostPage({ params }: Props) {
           margin: 2rem 0;
         }
 
+        .sb-content figure { margin: 0 0 1.5rem; overflow-x: auto; }
+        .sb-content table {
+          width: 100%;
+          border-collapse: collapse;
+          background: #fff;
+          font-size: 0.95rem;
+        }
+        .sb-content th, .sb-content td {
+          border: 1px solid #e6e0d5;
+          padding: 10px 14px;
+          text-align: left;
+          white-space: nowrap;
+        }
+        .sb-content th { background: #f5f1ea; color: #0f1b18; }
+        .sb-content figcaption { font-size: 0.85rem; color: #6b6b6b; margin-top: 8px; }
+
         /* ===== RIGHT: STICKY SIDEBAR (More Blogs) ===== */
         .sb-sidebar {
           position: sticky;
