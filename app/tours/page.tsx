@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import ToursArchiveJsonLd from "@/components/seo/ToursArchiveJsonLd";
 import MoroccoToursClient from "@/components/MoroccoToursClient";
-import { getAllTours, ExtendedTourData } from "@/lib/wordpress";
+import { getAllTours, isDayTrip, ExtendedTourData } from "@/lib/wordpress";
 
 type Tour = {
   id: number;
@@ -160,7 +160,9 @@ export default async function MoroccoToursPage() {
   let tours: Tour[] = [];
 
   try {
-    const wpToursData: ExtendedTourData[] = await getAllTours();
+    const wpToursData: ExtendedTourData[] = (await getAllTours()).filter(
+      (tour) => !isDayTrip(tour)
+    );
     if (wpToursData && wpToursData.length > 0) {
       tours = wpToursData.map((tour, index) =>
         mapWpTourToClientTour(tour, index)
