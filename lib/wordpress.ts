@@ -811,17 +811,27 @@ async function mapWordPressToPost(wp: any): Promise<BlogPostData | null> {
   const resolvedImages = resolvedList.filter(Boolean) as string[];
   const image = resolvedImages[0] || DEFAULT_TOUR_IMAGE;
 
-  const author = wp._embedded?.author?.[0]?.name || "Vacations to Morocco";
+  const rawAuthor = stripAllTags(wp._embedded?.author?.[0]?.name || "");
+  const author =
+    rawAuthor && rawAuthor.toLowerCase() !== "admin"
+      ? rawAuthor
+      : "Vacations to Morocco";
+  const rawCategory = stripAllTags(
+    wp._embedded?.["wp:term"]?.[0]?.[0]?.name || ""
+  );
   const category =
-    wp._embedded?.["wp:term"]?.[0]?.[0]?.name || "Travel Guide";
+    rawCategory && rawCategory.toLowerCase() !== "uncategorized"
+      ? rawCategory
+      : "Travel Guide";
 
   return {
     id: wp.id || 0,
     slug,
     title,
-    excerpt: stripAllTags(
-      wp.excerpt?.rendered || wp.content?.rendered || ""
-    ).slice(0, 200),
+    excerpt: truncateAtWord(
+      stripAllTags(wp.excerpt?.rendered || wp.content?.rendered || ""),
+      260
+    ),
     content: sanitizeHtml(wp.content?.rendered || ""),
     date: wp.date || new Date().toISOString(),
     dateModified: wp.modified || new Date().toISOString(),
@@ -831,7 +841,7 @@ async function mapWordPressToPost(wp: any): Promise<BlogPostData | null> {
     seoTitle: stripAllTags(acf.seo_title) || title,
     seoDescription:
       stripAllTags(acf.seo_description) ||
-      stripAllTags(wp.excerpt?.rendered || "").slice(0, 160),
+      truncateAtWord(stripAllTags(wp.excerpt?.rendered || ""), 158),
   };
 }
 
@@ -1119,6 +1129,15 @@ function toHtmlParagraphs(html?: string): string[] {
     .split(/\n\s*\n/)
     .map((p) => p.trim())
     .filter(Boolean);
+}
+
+// Shorten text without cutting a word in the middle
+function truncateAtWord(text: string, max: number): string {
+  const clean = (text || "").replace(/\s+/g, " ").trim();
+  if (clean.length <= max) return clean;
+  const cut = clean.slice(0, max - 1);
+  const lastSpace = cut.lastIndexOf(" ");
+  return `${cut.slice(0, lastSpace > 0 ? lastSpace : max - 1).replace(/[\s,;:.\-]+$/, "")}…`;
 }
 
 function stripAllTags(html?: string): string {
