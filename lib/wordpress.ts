@@ -471,13 +471,16 @@ export async function getAllTours(): Promise<ExtendedTourData[]> {
         const currentCity = (tour.startLocation || "").toLowerCase();
         const sameCityTours = validTours.filter(
           (t) =>
+            !isDayTrip(t) &&
             t.slug !== tour.slug &&
             (t.startLocation || "").toLowerCase() === currentCity &&
             !resolved.some((r) => r.slug === t.slug)
         );
         const otherTours = validTours.filter(
           (t) =>
-            t.slug !== tour.slug && !resolved.some((r) => r.slug === t.slug)
+            !isDayTrip(t) &&
+            t.slug !== tour.slug &&
+            !resolved.some((r) => r.slug === t.slug)
         );
 
         const fillFrom = [...sameCityTours, ...otherTours];
@@ -642,7 +645,7 @@ export async function getToursByStartLocation(
   city: string
 ): Promise<ExtendedTourData[]> {
   try {
-    const allTours = await getAllTours();
+    const allTours = (await getAllTours()).filter((t) => !isDayTrip(t));
     if (!allTours.length) return [];
     const searchCity = (city || "").toLowerCase().trim();
     if (!searchCity) return allTours;
@@ -711,7 +714,7 @@ export async function getDayTripsByStartLocation(
 
 export async function fetchDynamicDestinations(): Promise<DynamicTourSection[]> {
   try {
-    const allTours = await getAllTours();
+    const allTours = (await getAllTours()).filter((t) => !isDayTrip(t));
     const grouped: Record<string, ExtendedTourData[]> = {
       marrakech: [],
       fes: [],
