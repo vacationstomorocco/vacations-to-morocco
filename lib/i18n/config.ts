@@ -1,3 +1,5 @@
+import { englishPath, translatePath } from "./paths";
+
 export const LANGS = ["en", "es", "it"] as const;
 export type Lang = (typeof LANGS)[number];
 
@@ -42,16 +44,18 @@ export function langFromPath(pathname: string | null): Lang {
   return isLang(first) ? first : DEFAULT_LANG;
 }
 
-/** "/es/contact/" -> "/contact", "/es" -> "/" */
+/** "/es/contacto/" -> "/contact", "/es" -> "/": always the English path */
 export function stripLang(pathname: string | null): string {
   const lang = langFromPath(pathname);
   let path = pathname || "/";
   if (lang !== DEFAULT_LANG) path = path.slice(lang.length + 1);
-  return path.replace(/\/+$/, "") || "/";
+  return englishPath(path.replace(/\/+$/, "") || "/", lang);
 }
 
+/** English path -> address in `lang`: "/contact" -> "/es/contacto/" */
 export function prefixPath(path: string, lang: Lang): string {
-  const clean = path.replace(/^\/+|\/+$/g, "");
+  const english = "/" + path.replace(/^\/+|\/+$/g, "");
+  const clean = translatePath(english, lang).slice(1);
   const prefix = lang === DEFAULT_LANG ? "" : `/${lang}`;
   return clean ? `${prefix}/${clean}/` : `${prefix}/`;
 }
