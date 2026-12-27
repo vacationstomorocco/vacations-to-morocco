@@ -108,11 +108,6 @@ export default function Header() {
               <svg fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className={`w-4 h-4 ${showSolid ? "text-[#d96c27]" : "text-[#e07a5f]"}`}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 0 1-2.25 2.25h-15a2.25 2.25 0 0 1-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25m19.5 0v.243a2.25 2.25 0 0 1-1.07 1.916l-7.5 4.615a2.25 2.25 0 0 1-2.36 0L3.32 8.91a2.25 2.25 0 0 1-1.07-1.916V6.75" />
               </svg>vacationstomorocco@gmail.com</a>
-            <LanguageSwitcher
-              className={`border-l pl-8 ${
-                showSolid ? "border-[#e5dcd0] text-[#6b5a50]" : "border-white/20 text-white"
-              }`}
-            />
           </div>
         </div>
 
@@ -137,7 +132,7 @@ export default function Header() {
           </Link>
 
           {/* Desktop nav */}
-          <nav className="hidden items-center gap-8 lg:flex font-semibold text-sm" aria-label={t("Main navigation")}>
+          <nav className="hidden items-center gap-4 xl:gap-8 lg:flex font-semibold text-sm" aria-label={t("Main navigation")}>
             <Link href="/" className={`${textColor} ${hoverColor} transition-colors`}>{t("Home")}</Link>
 
             <div className="group relative py-6">
@@ -184,9 +179,10 @@ export default function Header() {
           </nav>
 
           {/* Actions */}
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-4">
+            <LanguageSwitcher variant="menu" className={textColor} />
             <Link
-              className="hidden lg:inline-flex items-center justify-center rounded-full bg-[#d96c27] px-8 py-3 text-sm font-bold text-white shadow-md transition-all hover:bg-[#c25e1d] hover:shadow-lg hover:-translate-y-0.5"
+              className="hidden lg:inline-flex items-center justify-center rounded-full bg-[#d96c27] px-5 xl:px-8 py-3 text-sm font-bold text-white shadow-md transition-all hover:bg-[#c25e1d] hover:shadow-lg hover:-translate-y-0.5"
               href="/contact"
             >{t("Book Your Trip")}</Link>
 
@@ -246,13 +242,13 @@ export default function Header() {
         </div>
 
         <nav className="flex h-[calc(100dvh-5rem)] flex-col gap-1 overflow-y-auto px-6 py-6 text-[#2d251f]">
-          <LanguageSwitcher className="mb-3 gap-6 text-base text-[#4a3b32]" />
+          <LanguageSwitcher variant="list" className="mb-3" />
           <Link href="/" onClick={() => setOpen(false)} className="py-3 font-bold text-lg hover:text-[#d96c27]">{t("Home")}</Link>
 
           <div className="border-b border-[#f0f0f0] pb-2">
             <button
               type="button"
-              className="flex w-full items-center justify-between py-3 text-left font-bold text-lg hover:text-[#d96c27]"
+              className="flex w-full items-center justify-between border-0 bg-transparent px-0 py-3 text-left font-bold text-lg text-inherit hover:text-[#d96c27]"
               onClick={() => setMobileToursOpen((v) => !v)}
             >{t("Morocco Tours")}{" "}<span className="text-sm">{mobileToursOpen ? "▲" : "▼"}</span>
             </button>
@@ -275,7 +271,7 @@ export default function Header() {
           <div className="border-b border-[#f0f0f0] pb-2 mt-2">
             <button
               type="button"
-              className="flex w-full items-center justify-between py-3 text-left font-bold text-lg hover:text-[#d96c27]"
+              className="flex w-full items-center justify-between border-0 bg-transparent px-0 py-3 text-left font-bold text-lg text-inherit hover:text-[#d96c27]"
               onClick={() => setMobileDestinationsOpen((v) => !v)}
             >{t("Destinations")}{" "}<span className="text-sm">{mobileDestinationsOpen ? "▲" : "▼"}</span>
             </button>

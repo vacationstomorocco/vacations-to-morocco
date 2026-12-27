@@ -14,7 +14,6 @@ const WP_API_URL = (
 // ⚠️ Make sure every one of these returns 200 (not a redirect) and is not a duplicate of another.
 const STATIC_PATHS = [
   "",
-  "/tours",
   "/trips",
   "/blog",
   "/about-us",
@@ -141,6 +140,7 @@ function translatedPages(siteUrl: string, paths: readonly string[]): MetadataRou
     const languages = Object.fromEntries(
       LANGS.map((l) => [l, siteUrl + prefixPath(path, l)])
     );
+    languages["x-default"] = languages[DEFAULT_LANG];
     return LANGS.map((l) => ({ url: languages[l], alternates: { languages } }));
   });
 }
@@ -150,14 +150,12 @@ function contentPages(siteUrl: string, base: string, items: WpItem[]): MetadataR
   const urlOf = (i: WpItem) => siteUrl + prefixPath(`${base}/${i.slug}`, i.language);
   return items.map((item) => {
     const versions = items.filter((i) => i.original === item.original);
+    const languages = Object.fromEntries(versions.map((i) => [i.language, urlOf(i)]));
+    if (languages[DEFAULT_LANG]) languages["x-default"] = languages[DEFAULT_LANG];
     return {
       url: urlOf(item),
       lastModified: item.lastModified,
-      ...(versions.length > 1 && {
-        alternates: {
-          languages: Object.fromEntries(versions.map((i) => [i.language, urlOf(i)])),
-        },
-      }),
+      ...(versions.length > 1 && { alternates: { languages } }),
     };
   });
 }
