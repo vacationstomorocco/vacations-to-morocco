@@ -1,3 +1,4 @@
+import { getI18n, localizeJsonLd } from "@/lib/i18n/server";
 interface FAQItem {
   question: string;
   answer: string;
@@ -26,6 +27,7 @@ export default function DayTripJsonLd({
   itinerary = [],
   faqs = [],
 }: DayTripJsonLdProps) {
+  const { t } = getI18n();
   const SITE_URL = "https://vacationstomorocco.com";
   const tripUrl = `${SITE_URL}/trips/${slug}`;
   const imageUrl = image?.startsWith("http")
@@ -41,7 +43,7 @@ export default function DayTripJsonLd({
       "description": description,
       "url": tripUrl,
       "image": imageUrl,
-      "touristType": ["Day Trippers", "Couples", "Families", "Private Groups"],
+      "touristType": [t("Day Trippers"), t("Couples"), t("Families"), t("Private Groups")],
       "duration": duration,
       "provider": {
         "@type": "TravelAgency",
@@ -91,13 +93,13 @@ export default function DayTripJsonLd({
         {
           "@type": "ListItem",
           "position": 1,
-          "name": "Home",
+          "name": t("Home"),
           "item": SITE_URL,
         },
         {
           "@type": "ListItem",
           "position": 2,
-          "name": "Day Trips",
+          "name": t("Day Trips"),
           "item": `${SITE_URL}/trips`,
         },
         {
@@ -135,7 +137,7 @@ export default function DayTripJsonLd({
     <script
       type="application/ld+json"
       dangerouslySetInnerHTML={{
-        __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+        __html: JSON.stringify(localizeJsonLd(jsonLd)).replace(/</g, "\\u003c"),
       }}
     />
   );

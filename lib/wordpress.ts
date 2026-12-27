@@ -5,6 +5,14 @@ import type {
   TourBadge,
   RelatedTour,
 } from "@/types/tour";
+import {
+  type ContentMap,
+  type Lang,
+  DEFAULT_LANG,
+  isLang,
+  prefixPath,
+  resolveHref,
+} from "@/lib/i18n/config";
 
 const WP_API_URL = (
   process.env.NEXT_PUBLIC_WP_API_URL ??
@@ -16,13 +24,23 @@ const DEFAULT_TOUR_IMAGE = `${SITE_DOMAIN}/picture/fes-to-merzouga-desert-tours.
 const CMS_HOSTNAME =
   process.env.NEXT_PUBLIC_WP_HOSTNAME || "cms.vacationstomorocco.com";
 
-export interface ExtendedTourData extends TourData {
+/** Language info, from the ACF fields "language" and "english_slug". */
+interface Translatable {
+  slug: string;
+  language: Lang;
+  /** On a translation: slug of the English original. Empty on English items. */
+  englishSlug: string;
+}
+
+export interface ExtendedTourData extends TourData, Translatable {
+  /** Departure city in English ("Fes"), whatever the tour's language. */
+  cityName: string;
   startLocation: string;
   endLocation: string;
   whyChooseThisTour?: { title: string; description: string }[];
 }
 
-export interface BlogPostData {
+export interface BlogPostData extends Translatable {
   id: number;
   slug: string;
   title: string;
@@ -121,7 +139,7 @@ const DEFAULT_HEADERS = {
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
 };
 
-// GLOBAL IN-MEMORY BUILD CACHE
+// GLOBAL IN-MEMORY BUILD CACHE (every language together)
 let toursBuildCache: ExtendedTourData[] | null = null;
 let postsBuildCache: BlogPostData[] | null = null;
 
@@ -275,7 +293,19 @@ async function fetchFromEndpoint(endpoint: string, queryStr: string = "") {
     const res = await fetch(url, { headers: DEFAULT_HEADERS });
     if (!res.ok) return [];
     const data = await res.json();
-    return Array.isArray(data) ? data : [];
+    if (!Array.isArray(data)) return [];
+
+    // WordPress sends at most 100 items at a time: collect the other pages too
+    const pages = Number(res.headers.get("x-wp-totalpages")) || 1;
+    if (pages > 1 && !/[?&]page=/.test(url)) {
+      const rest = await Promise.all(
+        Array.from({ length: pages - 1 }, (_, i) =>
+          fetchFromEndpoint(endpoint, `${qStr}&page=${i + 2}`)
+        )
+      );
+      return data.concat(...rest);
+    }
+    return data;
   } catch {
     return [];
   }
@@ -323,12 +353,15 @@ export function isDayTrip(tour: ExtendedTourData): boolean {
 
   const combined = `${dur} ${title} ${slug}`;
 
-  const matchMultiDay = combined.match(/(\d+)\s*(?:days?|nights?)/i);
+  const matchMultiDay = combined.match(
+    /(\d+)\s*(?:days?|nights?|d[ií]as?|noches?|giorn[oi]|nott[ei])/i
+  );
   if (matchMultiDay && parseInt(matchMultiDay[1], 10) > 1) {
     return false;
   }
 
-  if (slug.match(/^\d+-days?-/) || title.match(/^\d+\s*days?\s+/i)) {
+  if (slug.match(/^\d+-(?:days?|dias?|giorn[oi])-/) ||
+    title.match(/^\d+\s*(?:days?|d[ií]as?|giorn[oi])\s+/i)) {
     const numMatch = slug.match(/^(\d+)-/);
     if (numMatch && parseInt(numMatch[1], 10) > 1) {
       return false;
@@ -338,7 +371,101 @@ export function isDayTrip(tour: ExtendedTourData): boolean {
   return true;
 }
 
-export async function getAllTours(): Promise<ExtendedTourData[]> {
+/* -------------------- LANGUAGES -------------------- */
+
+function readLanguage(acf: any): Lang {
+  const raw = Array.isArray(acf?.language) ? acf.language[0] : acf?.language;
+  const code = String(raw?.value ?? raw ?? "").toLowerCase().trim();
+  return isLang(code) ? code : DEFAULT_LANG;
+}
+
+/**
+ * The items to show in `lang`: each English item is replaced by its
+ * translation when WordPress has one, and stays in English when it does not.
+ */
+function pickLanguage<T extends Translatable>(items: T[], lang: Lang): T[] {
+  const english = items.filter((i) => i.language === DEFAULT_LANG);
+  if (lang === DEFAULT_LANG) return english;
+
+  const own = items.filter((i) => i.language === lang);
+  const used = new Set<T>();
+  const list = english.map((item) => {
+    const translation = own.find((o) => o.englishSlug === item.slug);
+    if (translation) used.add(translation);
+    return translation ?? item;
+  });
+  return [...list, ...own.filter((o) => !used.has(o))];
+}
+
+/** Links tour and post URLs to their version in `lang`. */
+export async function getContentMap(lang: Lang): Promise<ContentMap> {
+  if (lang === DEFAULT_LANG) return {};
+  const [tours, posts] = await Promise.all([getEveryTour(), getEveryPost()]);
+  const map: ContentMap = {};
+  const add = (base: string, items: Translatable[]) => {
+    for (const item of items) {
+      if (item.language !== lang) continue;
+      const path = prefixPath(`${base}/${item.slug}`, lang);
+      map[`${base}/${item.slug}`] = path;
+      if (item.englishSlug) map[`${base}/${item.englishSlug}`] = path;
+    }
+  };
+  add("/tours", tours);
+  add("/trips", tours);
+  add("/blog", posts);
+  return map;
+}
+
+/** hreflang URLs for one tour or post: only the languages it exists in. */
+export async function getAlternates(
+  base: "/tours" | "/trips" | "/blog",
+  item: Translatable
+): Promise<Record<string, string>> {
+  const all: Translatable[] =
+    base === "/blog" ? await getEveryPost() : await getEveryTour();
+  const original = item.englishSlug || item.slug;
+  const languages: Record<string, string> = {};
+  for (const i of all) {
+    if (i.slug === original || i.englishSlug === original) {
+      languages[i.language] = SITE_DOMAIN + prefixPath(`${base}/${i.slug}`, i.language);
+    }
+  }
+  if (languages[DEFAULT_LANG]) languages["x-default"] = languages[DEFAULT_LANG];
+  return languages;
+}
+
+/** Points links written inside translated WordPress texts to that language. */
+function localizeHtmlLinks<T>(value: T, lang: Lang, content: ContentMap): T {
+  if (typeof value === "string") {
+    return value.replace(
+      /(<a\s[^>]*?href=")(\/[^"]*)"/g,
+      (_m, start, href) => `${start}${resolveHref(href, lang, content)}"`
+    ) as T;
+  }
+  if (Array.isArray(value)) {
+    return value.map((v) => localizeHtmlLinks(v, lang, content)) as T;
+  }
+  if (value && typeof value === "object") {
+    return Object.fromEntries(
+      Object.entries(value).map(([k, v]) => [k, localizeHtmlLinks(v, lang, content)])
+    ) as T;
+  }
+  return value;
+}
+
+async function withLocalLinks<T extends Translatable>(items: T[], lang: Lang): Promise<T[]> {
+  if (lang === DEFAULT_LANG) return items;
+  const content = await getContentMap(lang);
+  return items.map((i) => (i.language === lang ? localizeHtmlLinks(i, lang, content) : i));
+}
+
+export async function getAllTours(
+  lang: Lang = DEFAULT_LANG
+): Promise<ExtendedTourData[]> {
+  return withLocalLinks(pickLanguage(await getEveryTour(), lang), lang);
+}
+
+async function getEveryTour(): Promise<ExtendedTourData[]> {
   if (toursBuildCache) {
     return toursBuildCache;
   }
@@ -397,10 +524,19 @@ export async function getAllTours(): Promise<ExtendedTourData[]> {
 
     const validTours = validPairs.map((p) => p.tour);
 
+    // City filters use the English original, so "Tánger" still means Tangier
+    for (const tour of validTours) {
+      const original = validTours.find((t) => t.slug === tour.englishSlug) ?? tour;
+      const key =
+        normalizeCityKey(original.startLocation) || normalizeCityKey(tour.startLocation);
+      tour.cityName = DESTINATIONS_CONFIG[key]?.cityName || tour.startLocation;
+    }
+
     // Resolve Related Tours
     for (let i = 0; i < validPairs.length; i++) {
       const { tour, rawWp } = validPairs[i];
       const acf = rawWp.acf || {};
+      const sameLanguage = pickLanguage(validTours, tour.language);
       const rawRelated =
         acf.related_tours ||
         acf.related_tour ||
@@ -450,6 +586,13 @@ export async function getAllTours(): Promise<ExtendedTourData[]> {
             );
           }
 
+          // Related tours picked in English show their translation when it exists
+          if (match && match.language !== tour.language) {
+            const original = match.englishSlug || match.slug;
+            match =
+              sameLanguage.find((t) => (t.englishSlug || t.slug) === original) ?? match;
+          }
+
           if (
             match &&
             match.slug !== tour.slug &&
@@ -468,15 +611,15 @@ export async function getAllTours(): Promise<ExtendedTourData[]> {
       }
 
       if (resolved.length < 3) {
-        const currentCity = (tour.startLocation || "").toLowerCase();
-        const sameCityTours = validTours.filter(
+        const currentCity = (tour.cityName || "").toLowerCase();
+        const sameCityTours = sameLanguage.filter(
           (t) =>
             !isDayTrip(t) &&
             t.slug !== tour.slug &&
-            (t.startLocation || "").toLowerCase() === currentCity &&
+            (t.cityName || "").toLowerCase() === currentCity &&
             !resolved.some((r) => r.slug === t.slug)
         );
-        const otherTours = validTours.filter(
+        const otherTours = sameLanguage.filter(
           (t) =>
             !isDayTrip(t) &&
             t.slug !== tour.slug &&
@@ -507,9 +650,9 @@ export async function getAllTours(): Promise<ExtendedTourData[]> {
   }
 }
 
-export async function getAllTourSlugs(): Promise<string[]> {
+export async function getAllTourSlugs(lang: Lang = DEFAULT_LANG): Promise<string[]> {
   try {
-    const all = await getAllTours();
+    const all = (await getAllTours(lang)).filter((t) => t.language === lang);
     const slugs = all.map((t) => cleanSlugString(t.slug)).filter(Boolean);
     return Array.from(new Set(slugs));
   } catch {
@@ -518,13 +661,14 @@ export async function getAllTourSlugs(): Promise<string[]> {
 }
 
 export async function getTourBySlug(
-  slug: string
+  slug: string,
+  lang: Lang = DEFAULT_LANG
 ): Promise<ExtendedTourData | null> {
   try {
     if (!slug) return null;
     const cleanSlug = cleanSlugString(slug);
 
-    const all = await getAllTours();
+    const all = (await getAllTours(lang)).filter((t) => t.language === lang);
     const match = all.find(
       (t) =>
         cleanSlugString(t.slug) === cleanSlug ||
@@ -537,7 +681,8 @@ export async function getTourBySlug(
       `slug=${encodeURIComponent(cleanSlug)}&_embed`
     );
     if (Array.isArray(data) && data.length > 0) {
-      return await mapWordPressToTour(data[0]);
+      const tour = await mapWordPressToTour(data[0]);
+      return tour.language === lang ? tour : null;
     }
 
     return null;
@@ -546,9 +691,11 @@ export async function getTourBySlug(
   }
 }
 
-export async function getAllDayTrips(): Promise<ExtendedTourData[]> {
+export async function getAllDayTrips(
+  lang: Lang = DEFAULT_LANG
+): Promise<ExtendedTourData[]> {
   try {
-    const allTours = await getAllTours();
+    const allTours = await getAllTours(lang);
     return allTours.filter(isDayTrip);
   } catch {
     return [];
@@ -556,17 +703,18 @@ export async function getAllDayTrips(): Promise<ExtendedTourData[]> {
 }
 
 export async function getDayTripBySlug(
-  slug: string
+  slug: string,
+  lang: Lang = DEFAULT_LANG
 ): Promise<ExtendedTourData | null> {
   try {
     if (!slug) return null;
     const cleanSlug = cleanSlugString(slug);
 
-    const dayTrips = await getAllDayTrips();
+    const dayTrips = (await getAllDayTrips(lang)).filter((t) => t.language === lang);
     const match = dayTrips.find((t) => cleanSlugString(t.slug) === cleanSlug);
     if (match) return match;
 
-    const tour = await getTourBySlug(cleanSlug);
+    const tour = await getTourBySlug(cleanSlug, lang);
     if (tour && isDayTrip(tour)) return tour;
 
     return null;
@@ -575,9 +723,9 @@ export async function getDayTripBySlug(
   }
 }
 
-export async function getDayTripSlugs(): Promise<string[]> {
+export async function getDayTripSlugs(lang: Lang = DEFAULT_LANG): Promise<string[]> {
   try {
-    const dayTrips = await getAllDayTrips();
+    const dayTrips = (await getAllDayTrips(lang)).filter((t) => t.language === lang);
     const slugs = dayTrips.map((t) => cleanSlugString(t.slug)).filter(Boolean);
     return Array.from(new Set(slugs));
   } catch {
@@ -585,7 +733,11 @@ export async function getDayTripSlugs(): Promise<string[]> {
   }
 }
 
-export async function getAllPosts(): Promise<BlogPostData[]> {
+export async function getAllPosts(lang: Lang = DEFAULT_LANG): Promise<BlogPostData[]> {
+  return withLocalLinks(pickLanguage(await getEveryPost(), lang), lang);
+}
+
+async function getEveryPost(): Promise<BlogPostData[]> {
   if (postsBuildCache) {
     return postsBuildCache;
   }
@@ -607,13 +759,14 @@ export async function getAllPosts(): Promise<BlogPostData[]> {
 }
 
 export async function getPostBySlug(
-  slug: string
+  slug: string,
+  lang: Lang = DEFAULT_LANG
 ): Promise<BlogPostData | null> {
   try {
     if (!slug) return null;
     const cleanSlug = cleanSlugString(slug);
 
-    const all = await getAllPosts();
+    const all = (await getAllPosts(lang)).filter((p) => p.language === lang);
     const match = all.find((p) => cleanSlugString(p.slug) === cleanSlug);
     if (match) return match;
 
@@ -622,7 +775,8 @@ export async function getPostBySlug(
       `slug=${encodeURIComponent(cleanSlug)}&_embed`
     );
     if (Array.isArray(raw) && raw.length > 0) {
-      return await mapWordPressToPost(raw[0]);
+      const post = await mapWordPressToPost(raw[0]);
+      return post?.language === lang ? post : null;
     }
 
     return null;
@@ -631,9 +785,9 @@ export async function getPostBySlug(
   }
 }
 
-export async function getBlogPostSlugs(): Promise<string[]> {
+export async function getBlogPostSlugs(lang: Lang = DEFAULT_LANG): Promise<string[]> {
   try {
-    const posts = await getAllPosts();
+    const posts = (await getAllPosts(lang)).filter((p) => p.language === lang);
     const slugs = posts.map((p) => cleanSlugString(p.slug)).filter(Boolean);
     return Array.from(new Set(slugs));
   } catch {
@@ -642,10 +796,11 @@ export async function getBlogPostSlugs(): Promise<string[]> {
 }
 
 export async function getToursByStartLocation(
-  city: string
+  city: string,
+  lang: Lang = DEFAULT_LANG
 ): Promise<ExtendedTourData[]> {
   try {
-    const allTours = (await getAllTours()).filter((t) => !isDayTrip(t));
+    const allTours = (await getAllTours(lang)).filter((t) => !isDayTrip(t));
     if (!allTours.length) return [];
     const searchCity = (city || "").toLowerCase().trim();
     if (!searchCity) return allTours;
@@ -653,7 +808,7 @@ export async function getToursByStartLocation(
     const key = normalizeCityKey(searchCity) || searchCity;
 
     return allTours.filter((tour) => {
-      const startLoc = (tour.startLocation || "").toLowerCase().trim();
+      const startLoc = (tour.cityName || "").toLowerCase().trim();
       const title = (tour.title || "").toLowerCase();
       const slug = (tour.slug || "").toLowerCase();
 
@@ -771,7 +926,11 @@ export async function fetchDynamicDestinations(): Promise<DynamicTourSection[]> 
 
 function normalizeCityKey(city: string): string {
   if (!city || typeof city !== "string") return "";
-  const lower = city.toLowerCase().trim();
+  const lower = city
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "") // "Tánger" -> "tanger"
+    .trim();
   if (lower.includes("marrakech") || lower.includes("marrakesh"))
     return "marrakech";
   if (lower.includes("fes") || lower.includes("fez")) return "fes";
@@ -826,6 +985,8 @@ async function mapWordPressToPost(wp: any): Promise<BlogPostData | null> {
 
   return {
     id: wp.id || 0,
+    language: readLanguage(acf),
+    englishSlug: cleanSlugString(acf.english_slug),
     slug,
     title,
     excerpt: truncateAtWord(
@@ -848,6 +1009,9 @@ async function mapWordPressToPost(wp: any): Promise<BlogPostData | null> {
 async function mapWordPressToTour(wp: any): Promise<ExtendedTourData> {
   if (!wp || typeof wp !== "object") {
     return {
+      language: DEFAULT_LANG,
+      englishSlug: "",
+      cityName: "Morocco",
       slug: "tour",
       seoTitle: "Morocco Private Tour",
       seoDescription: "Private Morocco Tour",
@@ -979,6 +1143,9 @@ async function mapWordPressToTour(wp: any): Promise<ExtendedTourData> {
   const socialImage = images[0] || DEFAULT_TOUR_IMAGE;
 
   return {
+    language: readLanguage(acf),
+    englishSlug: cleanSlugString(acf.english_slug),
+    cityName: startLocation,
     slug,
     seoTitle: stripAllTags(acf.seo_title) || title,
     seoDescription:
@@ -1021,7 +1188,7 @@ async function mapWordPressToTour(wp: any): Promise<ExtendedTourData> {
     relatedTours: [],
     whyChooseThisTour,
     badges,
-    whatsappMessage: `Hello, I am interested in the ${title}.`,
+    whatsappMessage: "", // written by TourTemplate in the page's language
   };
 }
 
@@ -1264,10 +1431,10 @@ function parseItineraryHtml(field: any): TourItineraryDay[] {
 
     const raw = decodeEntities(String(field || ""));
     if (!raw.trim()) return [];
-    let blocks = raw.split(/(?=<h[1-6][^>]*>\s*Day\s+\d+)/i);
+    let blocks = raw.split(/(?=<h[1-6][^>]*>\s*(?:Day|D[ií]a|Giorno)\s+\d+)/i);
     if (blocks.length <= 1)
       blocks = raw.split(
-        /(?=(?:<p[^>]*>)?\s*(?:<strong>|<b>)?\s*Day\s+\d+\s*[:\-–.])/i
+        /(?=(?:<p[^>]*>)?\s*(?:<strong>|<b>)?\s*(?:Day|D[ií]a|Giorno)\s+\d+\s*[:\-–.])/i
       );
     blocks = blocks.filter((b) => stripAllTags(b).trim().length > 0);
     if (blocks.length === 0) blocks = [raw];
@@ -1275,13 +1442,13 @@ function parseItineraryHtml(field: any): TourItineraryDay[] {
     return blocks.map((block, index) => {
       const plainFirst =
         stripAllTags(block).split(/\n/)[0]?.trim() || `Day ${index + 1}`;
-      const m = plainFirst.match(/Day\s+(\d+)\s*[:\-–.]?\s*(.*)/i);
+      const m = plainFirst.match(/(?:Day|D[ií]a|Giorno)\s+(\d+)\s*[:\-–.]?\s*(.*)/i);
       const dayNumber = m ? Number(m[1]) : index + 1;
       const title = stripAllTags(m?.[2] || plainFirst) || `Day ${dayNumber}`;
       let body = block.replace(/<h[1-6][^>]*>[\s\S]*?<\/h[1-6]>/i, "");
       if (!/<h[1-6]/i.test(block))
         body = body.replace(
-          /^(?:<p[^>]*>)?\s*(?:<strong>|<b>)?\s*Day\s+\d+\s*[:\-–.]?[^\n<]*/i,
+          /^(?:<p[^>]*>)?\s*(?:<strong>|<b>)?\s*(?:Day|D[ií]a|Giorno)\s+\d+\s*[:\-–.]?[^\n<]*/i,
           ""
         );
       body = sanitizeHtml(body);
@@ -1381,7 +1548,7 @@ function parseFaqHtml(field: any): TourFaqItem[] {
 
 function guessDurationISO(duration: string): string {
   if (!duration) return "P1D";
-  const m = duration.match(/(\d+)\s*day/i);
+  const m = duration.match(/(\d+)\s*(?:day|d[ií]a|giorn)/i);
   return m ? `P${m[1]}D` : "P1D";
 }
 

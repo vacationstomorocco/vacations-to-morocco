@@ -1,3 +1,4 @@
+import { getI18n, localizeJsonLd } from "@/lib/i18n/server";
 // src/components/seo/DestinationsJsonLd.tsx
 import React from "react";
 
@@ -76,6 +77,7 @@ export default function DestinationsJsonLd({
   aboutPlaces = [],
   mentionPlaces = [],
 }: DestinationsJsonLdProps) {
+  const { t } = getI18n();
   const SITE_URL = "https://vacationstomorocco.com";
   const BRAND_NAME = "Vacations to Morocco";
 
@@ -156,7 +158,7 @@ export default function DestinationsJsonLd({
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+          __html: JSON.stringify(localizeJsonLd(jsonLd)).replace(/</g, "\\u003c"),
         }}
       />
     );
@@ -175,7 +177,7 @@ export default function DestinationsJsonLd({
 
   const defaultAbout: PlaceEntity[] = [
     { name: name, sameAs: cityWikiUrl },
-    { name: "Morocco", sameAs: "https://en.wikipedia.org/wiki/Morocco" },
+    { name: t("Morocco"), sameAs: "https://en.wikipedia.org/wiki/Morocco" },
     ...aboutPlaces,
   ];
 
@@ -185,7 +187,7 @@ export default function DestinationsJsonLd({
       "@type": "ItemPage",
       "@id": `${destUrl}/#webpage`,
       url: destUrl,
-      name: `Visit ${name} Morocco | Travel Guide & Trips`,
+      name: t("Visit {0} Morocco | Travel Guide & Trips", name),
       description: description || "",
       isPartOf: {
         "@type": "WebSite",
@@ -228,7 +230,7 @@ export default function DestinationsJsonLd({
     {
       "@type": "TouristDestination",
       "@id": `${destUrl}/#destination`,
-      name: `${name}, Morocco`,
+      name: t("{0}, Morocco", name),
       description: description || "",
       url: destUrl,
       sameAs: cityWikiUrl,
@@ -236,14 +238,14 @@ export default function DestinationsJsonLd({
         ? { image: image.startsWith("http") ? image : `${SITE_URL}${image}` }
         : {}),
       touristType: [
-        "Cultural tourism",
-        "Adventure tourism",
-        "Sightseeing",
-        "Desert Expeditions",
+        t("Cultural tourism"),
+        t("Adventure tourism"),
+        t("Sightseeing"),
+        t("Desert Expeditions"),
       ],
       containedInPlace: {
         "@type": "Country",
-        name: "Morocco",
+        name: t("Morocco"),
         sameAs: "https://en.wikipedia.org/wiki/Morocco",
       },
       ...(region
@@ -289,13 +291,13 @@ export default function DestinationsJsonLd({
         {
           "@type": "ListItem",
           position: 1,
-          name: "Home",
+          name: t("Home"),
           item: SITE_URL,
         },
         {
           "@type": "ListItem",
           position: 2,
-          name: "Destinations",
+          name: t("Destinations"),
           item: `${SITE_URL}/destinations`,
         },
         {
@@ -313,7 +315,7 @@ export default function DestinationsJsonLd({
     graph.push({
       "@type": "ItemList",
       "@id": `${destUrl}/#related-tours`,
-      name: `Popular Private Trips in & from ${name}`,
+      name: t("Popular Private Trips in & from {0}", name),
       numberOfItems: relatedTours.length,
       itemListElement: relatedTours.map((tour, index) => {
         const fullTourUrl = tour.url.startsWith("http")
@@ -365,7 +367,7 @@ export default function DestinationsJsonLd({
     <script
       type="application/ld+json"
       dangerouslySetInnerHTML={{
-        __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+        __html: JSON.stringify(localizeJsonLd(jsonLd)).replace(/</g, "\\u003c"),
       }}
     />
   );

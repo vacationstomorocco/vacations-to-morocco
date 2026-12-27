@@ -1,6 +1,8 @@
 "use client";
 
-import Link from "next/link";
+import { useI18n } from "@/lib/i18n/client";
+import Link from "@/components/LocaleLink";
+import { prefixPath } from "@/lib/i18n/config";
 import { FormEvent, useState } from "react";
 import type { ExtendedTourData } from "@/lib/wordpress";
 
@@ -59,19 +61,19 @@ function stripHtml(html: string): string {
 }
 
 /** Turns a WordPress tour (ACF relationship item OR REST API item) into a card. */
-function formatRelatedTour(item: any, idx: number) {
-  const title = item.post_title || item.title?.rendered || item.title || "Morocco Tour";
+function formatRelatedTour(item: any, idx: number, t: ReturnType<typeof useI18n>["t"]) {
+  const title = item.post_title || item.title?.rendered || item.title || t("Morocco Tour");
   const slug = item.post_name || item.slug || `tour-${idx + 1}`;
   const itemDuration =
     item.acf?.duration ||
     item.duration ||
-    (item.custom_fields?.duration ? item.custom_fields.duration[0] : "8 Days / 7 Nights");
+    (item.custom_fields?.duration ? item.custom_fields.duration[0] : t("8 Days / 7 Nights"));
   const itemStart =
     item.acf?.starting_city ||
     item.acf?.start_city ||
     item.startLocation ||
     item.startCity ||
-    "From Marrakech";
+    t("From Marrakech");
 
   let image = "/picture/all-morocco-tours.webp";
   if (item._embedded?.["wp:featuredmedia"]?.[0]?.source_url) {
@@ -88,12 +90,12 @@ function formatRelatedTour(item: any, idx: number) {
     title,
     slug,
     duration: itemDuration,
-    startCity: itemStart.startsWith("From ") ? itemStart : `From ${itemStart}`,
+    startCity: itemStart.startsWith("From ") ? itemStart : t("From {0}", itemStart),
     image,
     excerpt:
       excerpt.length > 10
         ? excerpt
-        : "Experience a private journey through Morocco's most iconic landscapes, historic medinas, and golden dunes.",
+        : t("Experience a private journey through Morocco's most iconic landscapes, historic medinas, and golden dunes."),
   };
 }
 
@@ -106,7 +108,7 @@ function extractDayHighlights(paragraphs: string[] = []) {
   let expectingList = false;
 
   const headingRe =
-    /(?:<p>\s*)?(?:<strong>\s*)?(?:Day\s+\d+\s+)?Highlights\s*:?\s*(?:<\/strong>)?\s*(?:<\/p>)?/i;
+    /(?:<p>\s*)?(?:<strong>\s*)?(?:(?:Day\s+\d+\s+)?Highlights|(?:Puntos\s+|Aspectos\s+)?Destacados|Lo\s+(?:m[aá]s\s+|mejor\s+)?destacado|Lo\s+mejor|(?:Punti\s+(?:salienti|forti)|Momenti\s+salienti|I\s+punti\s+salienti))(?:\s+(?:del\s+)?(?:d[ií]a|giorno)(?:\s+\d+)?)?\s*:?\s*(?:<\/strong>)?\s*(?:<\/p>)?/i;
 
   const pullLis = (html: string) => {
     const liRe = /<li[^>]*>([\s\S]*?)<\/li>/gi;
@@ -157,23 +159,24 @@ function extractDayHighlights(paragraphs: string[] = []) {
 }
 
 export default function TourTemplate({ tour, siteUrl }: Props) {
+  const { t, L } = useI18n();
   const [openDay, setOpenDay] = useState<number | null>(0);
 
   const sym = money(tour.tourCurrency);
   const wa = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
-    tour.whatsappMessage || `Hello, I am interested in: ${tour.title}`
+    tour.whatsappMessage || t("Hello, I am interested in: {0}", tour.title)
   )}`;
 
   const qf = Object.fromEntries(tour.quickFacts || []);
   const duration = qf["Duration"] || tour.duration || "";
   const start = qf["Start"] || tour.startLocation || "";
   const end = qf["End"] || tour.endLocation || "";
-  const groupSize = qf["Group size"] || tour.groupSize || "";
+  const groupSize = t(qf["Group size"] || tour.groupSize || "");
 
   const languages =
-    qf["Languages"] || qf["Language"] || tour.languages || "English, French, Spanish";
+    qf["Languages"] || qf["Language"] || t(tour.languages) || t("English, French, Spanish");
   const tourType =
-    qf["Tour type"] || qf["Tour Type"] || tour.tourType || "Private Trip";
+    qf["Tour type"] || qf["Tour Type"] || t(tour.tourType) || t("Private Trip");
   const tourPrice = Number(tour.tourPrice) || 0;
 
   const baseImages =
@@ -188,7 +191,7 @@ export default function TourTemplate({ tour, siteUrl }: Props) {
   // ================= STRUCTURED DATA (JSON-LD) =================
   const baseUrl = (siteUrl || DEFAULT_SITE_URL).replace(/\/$/, "");
   const tourSlug = (tour as any).slug as string | undefined;
-  const tourUrl = tourSlug ? `${baseUrl}/tours/${tourSlug}` : baseUrl;
+  const tourUrl = tourSlug ? baseUrl + prefixPath(`/tours/${tourSlug}`, tour.language) : baseUrl;
   const absoluteImage = (src: string) =>
     src.startsWith("http") ? src : `${baseUrl}${src.startsWith("/") ? "" : "/"}${src}`;
 
@@ -205,7 +208,7 @@ export default function TourTemplate({ tour, siteUrl }: Props) {
         url: tourUrl,
         image: Array.from(new Set(galleryImages.slice(0, 5))).map(absoluteImage),
         touristType: "Private trip",
-        inLanguage: "en",
+        inLanguage: tour.language,
         provider: {
           "@type": "TravelAgency",
           name: BRAND_NAME,
@@ -230,7 +233,7 @@ export default function TourTemplate({ tour, siteUrl }: Props) {
                 itemListElement: tour.itinerary.map((d, i) => ({
                   "@type": "ListItem",
                   position: i + 1,
-                  name: stripHtml(d.title || `Day ${i + 1}`),
+                  name: stripHtml(d.title || t("Day {0}", i + 1)),
                 })),
               },
             }
@@ -239,12 +242,12 @@ export default function TourTemplate({ tour, siteUrl }: Props) {
       {
         "@type": "BreadcrumbList",
         itemListElement: [
-          { "@type": "ListItem", position: 1, name: "Home", item: `${baseUrl}/` },
+          { "@type": "ListItem", position: 1, name: "Home", item: baseUrl + prefixPath("/", tour.language) },
           {
             "@type": "ListItem",
             position: 2,
             name: "Morocco Tours",
-            item: `${baseUrl}/morocco-tours/`,
+            item: baseUrl + prefixPath("/morocco-tours", tour.language),
           },
           { "@type": "ListItem", position: 3, name: tour.title, item: tourUrl },
         ],
@@ -292,29 +295,29 @@ export default function TourTemplate({ tour, siteUrl }: Props) {
     ? acfRelated
         .filter((item: any) => item && typeof item === "object")
         .slice(0, 3)
-        .map(formatRelatedTour)
+        .map((item, idx) => formatRelatedTour(item, idx, t))
     : [];
 
   const defaultWhyChoose = [
     {
-      title: "100% Private & Flexible",
+      title: t("100% Private & Flexible"),
       description:
-        "Travel comfortably in a private, air-conditioned vehicle. Stop whenever you wish for photo opportunities, coffee, or scenic breaks.",
+        t("Travel comfortably in a private, air-conditioned vehicle. Stop whenever you wish for photo opportunities, coffee, or scenic breaks."),
     },
     {
-      title: "Expert Local Drivers & Guides",
+      title: t("Expert Local Drivers & Guides"),
       description:
-        "Experienced, English-speaking professional drivers and certified local guides to bring Morocco's history and culture to life.",
+        t("Experienced, English-speaking professional drivers and certified local guides to bring Morocco's history and culture to life."),
     },
     {
-      title: "Handpicked Accommodations",
+      title: t("Handpicked Accommodations"),
       description:
-        "Stay in authentic Moroccan Riads, comfortable hotels, and luxury Saharan desert camps equipped with private facilities.",
+        t("Stay in authentic Moroccan Riads, comfortable hotels, and luxury Saharan desert camps equipped with private facilities."),
     },
     {
-      title: "Clear Prices & 24/7 Support",
+      title: t("Clear Prices & 24/7 Support"),
       description:
-        "No hidden fees, honest guidance, and continuous local assistance from your first inquiry until the end of your trip.",
+        t("No hidden fees, honest guidance, and continuous local assistance from your first inquiry until the end of your trip."),
     },
   ];
 
@@ -325,7 +328,7 @@ export default function TourTemplate({ tour, siteUrl }: Props) {
 
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState(
-    "Travel dates, number of travelers and any special requests..."
+    t("Travel dates, number of travelers and any special requests...")
   );
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">(
     "idle"
@@ -339,8 +342,8 @@ export default function TourTemplate({ tour, siteUrl }: Props) {
       name: email.split("@")[0] || "Trip Inquiry Customer",
       email: email,
       dates: "Specified in message",
-      travelers: groupSize || "Private Group",
-      duration: duration || "Flexible",
+      travelers: groupSize || t("Private Group"),
+      duration: duration || t("Flexible"),
       interests: `Specific Trip Request: ${tour.title}`,
       message: message,
     };
@@ -361,7 +364,7 @@ export default function TourTemplate({ tour, siteUrl }: Props) {
         setStatus("success");
         setEmail("");
         setMessage(
-          "Travel dates, number of travelers and any special requests..."
+          t("Travel dates, number of travelers and any special requests...")
         );
       } else {
         setStatus("error");
@@ -420,7 +423,7 @@ export default function TourTemplate({ tour, siteUrl }: Props) {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(tourJsonLd).replace(/</g, "\\u003c"),
+          __html: JSON.stringify(L(tourJsonLd)).replace(/</g, "\\u003c"),
         }}
       />
 
@@ -836,7 +839,7 @@ export default function TourTemplate({ tour, siteUrl }: Props) {
       {/* ================= HEADER + GALLERY ================= */}
       <div className="container tour-header-wrap">
         <div>
-          <p style={eyebrowStyle}>Private Morocco Trip</p>
+          <p style={eyebrowStyle}>{t("Private Morocco Trip")}</p>
           <h1
             style={{
               fontSize: "clamp(1.6rem, 2.5vw, 2.2rem)",
@@ -894,10 +897,8 @@ export default function TourTemplate({ tour, siteUrl }: Props) {
           {/* 1. OVERVIEW */}
           {tour.overviewParagraphs && tour.overviewParagraphs.length > 0 && (
             <section className="pro-card detail-section">
-              <p className="eyebrow" style={eyebrowStyle}>
-                About this trip
-              </p>
-              <h2 style={standardH2Style}>Overview</h2>
+              <p className="eyebrow" style={eyebrowStyle}>{t("About this trip")}</p>
+              <h2 style={standardH2Style}>{t("Overview")}</h2>
               {tour.overviewParagraphs.map((p, i) => (
                 <div
                   key={i}
@@ -912,10 +913,8 @@ export default function TourTemplate({ tour, siteUrl }: Props) {
           {/* 1.5 TOUR HIGHLIGHTS (Strictly Between Overview and Itinerary) */}
           {parsedHighlights.length > 0 && (
             <section className="pro-card detail-section tour-highlights-card">
-              <p className="eyebrow" style={eyebrowStyle}>
-                Highlights
-              </p>
-              <h2 style={standardH2Style}>Tour Highlights</h2>
+              <p className="eyebrow" style={eyebrowStyle}>{t("Highlights")}</p>
+              <h2 style={standardH2Style}>{t("Tour Highlights")}</h2>
               <ul className="tour-highlights-list" style={{ marginTop: 20 }}>
                 {parsedHighlights.map((item, idx) => (
                   <li key={idx} className="tour-highlight-item">
@@ -930,12 +929,9 @@ export default function TourTemplate({ tour, siteUrl }: Props) {
           {/* 2. ITINERARY + DAY HIGHLIGHTS */}
           {tour.itinerary && tour.itinerary.length > 0 ? (
             <section className="pro-card detail-section">
-              <p className="eyebrow" style={eyebrowStyle}>
-                Day by day
-              </p>
+              <p className="eyebrow" style={eyebrowStyle}>{t("Day by day")}</p>
               <h2 style={dynamicH2Style}>
-                {cleanHeadingTitle(tour.title, "itinerary")} Itinerary
-              </h2>
+                {cleanHeadingTitle(tour.title, "itinerary")}{" "}{t("Itinerary")}</h2>
               <div style={{ marginTop: 24 }}>
                 {tour.itinerary.map((day, idx) => {
                   const isOpen = openDay === idx;
@@ -988,9 +984,7 @@ export default function TourTemplate({ tour, siteUrl }: Props) {
 
                                 {highlights.length > 0 && (
                                   <div className="day-highlights-box">
-                                    <h4 className="day-highlights-title">
-                                      Day Highlights
-                                    </h4>
+                                    <h4 className="day-highlights-title">{t("Day Highlights")}</h4>
                                     <ul className="day-highlights-list">
                                       {highlights.map((hl, hlIdx) => (
                                         <li
@@ -1022,9 +1016,7 @@ export default function TourTemplate({ tour, siteUrl }: Props) {
           {((tour.included && tour.included.length > 0) ||
             (tour.excluded && tour.excluded.length > 0)) && (
             <section className="pro-card detail-section">
-              <p className="eyebrow" style={eyebrowStyle}>
-                Inclusions
-              </p>
+              <p className="eyebrow" style={eyebrowStyle}>{t("Inclusions")}</p>
               <div
                 className="include-grid"
                 style={{
@@ -1036,9 +1028,7 @@ export default function TourTemplate({ tour, siteUrl }: Props) {
               >
                 {tour.included && tour.included.length > 0 && (
                   <div>
-                    <h2 style={{ ...standardH2Style, fontSize: "1.25rem" }}>
-                      Included
-                    </h2>
+                    <h2 style={{ ...standardH2Style, fontSize: "1.25rem" }}>{t("Included")}</h2>
                     <ul
                       style={{
                         listStyle: "none",
@@ -1070,9 +1060,7 @@ export default function TourTemplate({ tour, siteUrl }: Props) {
                 )}
                 {tour.excluded && tour.excluded.length > 0 && (
                   <div>
-                    <h2 style={{ ...standardH2Style, fontSize: "1.25rem" }}>
-                      Not Included
-                    </h2>
+                    <h2 style={{ ...standardH2Style, fontSize: "1.25rem" }}>{t("Not Included")}</h2>
                     <ul
                       style={{
                         listStyle: "none",
@@ -1108,11 +1096,8 @@ export default function TourTemplate({ tour, siteUrl }: Props) {
 
           {/* 4. WHY CHOOSE */}
           <section className="pro-card detail-section">
-            <p className="eyebrow" style={eyebrowStyle}>
-              Why book with us
-            </p>
-            <h3 style={dynamicH3Style}>
-              Why Choose Our {cleanHeadingTitle(tour.title, "itinerary")}?
+            <p className="eyebrow" style={eyebrowStyle}>{t("Why book with us")}</p>
+            <h3 style={dynamicH3Style}>{t("Why Choose Our")}{" "}{cleanHeadingTitle(tour.title, "itinerary")}?
             </h3>
             <div
               style={{
@@ -1163,11 +1148,8 @@ export default function TourTemplate({ tour, siteUrl }: Props) {
           {/* 5. FAQ */}
           {tour.faqItems && tour.faqItems.length > 0 ? (
             <section className="pro-card detail-section faq-section">
-              <p className="eyebrow" style={eyebrowStyle}>
-                Questions
-              </p>
-              <h2 style={dynamicH2Style}>
-                FAQs About {cleanHeadingTitle(tour.title, "itinerary")}
+              <p className="eyebrow" style={eyebrowStyle}>{t("Questions")}</p>
+              <h2 style={dynamicH2Style}>{t("FAQs About")}{" "}{cleanHeadingTitle(tour.title, "itinerary")}
               </h2>
               <div className="faq-list" style={{ marginTop: 24 }}>
                 {tour.faqItems.map((item) => (
@@ -1221,9 +1203,7 @@ export default function TourTemplate({ tour, siteUrl }: Props) {
                 letterSpacing: "0.06em",
                 marginBottom: 8,
               }}
-            >
-              Private Departure
-            </p>
+            >{t("Private Departure")}</p>
 
             <p
               style={{
@@ -1234,9 +1214,7 @@ export default function TourTemplate({ tour, siteUrl }: Props) {
                 letterSpacing: "0.08em",
                 textTransform: "uppercase",
               }}
-            >
-              Price from
-            </p>
+            >{t("Price from")}</p>
             {tourPrice > 0 ? (
               <div
                 className="booking-price"
@@ -1260,9 +1238,7 @@ export default function TourTemplate({ tour, siteUrl }: Props) {
                     fontFamily: "sans-serif",
                   }}
                 >
-                  {" "}
-                  / per person
-                </span>
+                  {" "}{t("/ per person")}</span>
               </div>
             ) : (
               <div
@@ -1273,9 +1249,7 @@ export default function TourTemplate({ tour, siteUrl }: Props) {
                   fontFamily: "Georgia, serif",
                 }}
               >
-                <strong style={{ fontSize: "1.6rem", fontWeight: 500 }}>
-                  Request a quote
-                </strong>
+                <strong style={{ fontSize: "1.6rem", fontWeight: 500 }}>{t("Request a quote")}</strong>
               </div>
             )}
             <p
@@ -1286,9 +1260,7 @@ export default function TourTemplate({ tour, siteUrl }: Props) {
                 fontWeight: 300,
                 lineHeight: 1.5,
               }}
-            >
-              Final price depends on dates, group size & accommodation level.
-            </p>
+            >{t("Final price depends on dates, group size & accommodation level.")}</p>
 
             <div
               style={{
@@ -1319,8 +1291,7 @@ export default function TourTemplate({ tour, siteUrl }: Props) {
                       gap: 6,
                     }}
                   >
-                    <IconClock size={14} /> Duration
-                  </span>
+                    <IconClock size={14} />{" "}{t("Duration")}</span>
                   <strong style={{ color: THEME_TITLE, fontWeight: 500 }}>
                     {duration}
                   </strong>
@@ -1335,7 +1306,7 @@ export default function TourTemplate({ tour, siteUrl }: Props) {
                     fontSize: "0.88rem",
                   }}
                 >
-                  <span style={{ color: "#777", fontWeight: 300 }}>Trip Type</span>
+                  <span style={{ color: "#777", fontWeight: 300 }}>{t("Trip Type")}</span>
                   <strong style={{ color: THEME_TITLE, fontWeight: 500 }}>
                     {cap(tourType)}
                   </strong>
@@ -1359,8 +1330,7 @@ export default function TourTemplate({ tour, siteUrl }: Props) {
                       gap: 6,
                     }}
                   >
-                    <IconUsers size={14} /> Group Size
-                  </span>
+                    <IconUsers size={14} />{" "}{t("Group Size")}</span>
                   <strong style={{ color: THEME_TITLE, fontWeight: 500 }}>
                     {cap(groupSize)}
                   </strong>
@@ -1384,8 +1354,7 @@ export default function TourTemplate({ tour, siteUrl }: Props) {
                       gap: 6,
                     }}
                   >
-                    <IconPin size={14} /> Departure
-                  </span>
+                    <IconPin size={14} />{" "}{t("Departure")}</span>
                   <strong
                     style={{
                       color: THEME_TITLE,
@@ -1407,7 +1376,7 @@ export default function TourTemplate({ tour, siteUrl }: Props) {
                     fontSize: "0.88rem",
                   }}
                 >
-                  <span style={{ color: "#777", fontWeight: 300 }}>Languages</span>
+                  <span style={{ color: "#777", fontWeight: 300 }}>{t("Languages")}</span>
                   <strong
                     style={{
                       color: THEME_TITLE,
@@ -1442,9 +1411,7 @@ export default function TourTemplate({ tour, siteUrl }: Props) {
                     textTransform: "uppercase",
                     letterSpacing: "0.06em",
                   }}
-                >
-                  Trip Route
-                </p>
+                >{t("Trip Route")}</p>
                 <p
                   style={{
                     margin: 0,
@@ -1472,10 +1439,8 @@ export default function TourTemplate({ tour, siteUrl }: Props) {
                 fontWeight: 300,
               }}
             >
-              <span>Response time</span>
-              <strong style={{ color: THEME_TITLE, fontWeight: 500 }}>
-                Within 24h
-              </strong>
+              <span>{t("Response time")}</span>
+              <strong style={{ color: THEME_TITLE, fontWeight: 500 }}>{t("Within 24h")}</strong>
             </div>
 
             <form onSubmit={onInquiry} style={{ display: "grid", gap: 12 }}>
@@ -1484,7 +1449,7 @@ export default function TourTemplate({ tour, siteUrl }: Props) {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="Email address"
+                placeholder={t("Email address")}
                 style={{
                   width: "100%",
                   padding: "13px 14px",
@@ -1533,7 +1498,7 @@ export default function TourTemplate({ tour, siteUrl }: Props) {
                   letterSpacing: "0.02em",
                 }}
               >
-                {status === "loading" ? "Sending..." : "Request a Quote →"}
+                {status === "loading" ? t("Sending...") : t("Request a Quote →")}
               </button>
 
               {status === "success" && (
@@ -1545,10 +1510,7 @@ export default function TourTemplate({ tour, siteUrl }: Props) {
                     fontWeight: 300,
                     textAlign: "center",
                   }}
-                >
-                  Thank you! Your request for &ldquo;{tour.title}&rdquo; has been
-                  sent.
-                </p>
+                >{t("Thank you! Your request for “{0}” has been sent.", tour.title)}</p>
               )}
               {status === "error" && (
                 <p
@@ -1559,9 +1521,7 @@ export default function TourTemplate({ tour, siteUrl }: Props) {
                     fontWeight: 300,
                     textAlign: "center",
                   }}
-                >
-                  Something went wrong. Please try again or WhatsApp us.
-                </p>
+                >{t("Something went wrong. Please try again or WhatsApp us.")}</p>
               )}
 
               <a
@@ -1585,8 +1545,7 @@ export default function TourTemplate({ tour, siteUrl }: Props) {
                   boxSizing: "border-box",
                 }}
               >
-                <IconWhatsApp /> WhatsApp us
-              </a>
+                <IconWhatsApp />{" "}{t("WhatsApp us")}</a>
             </form>
 
             <div
@@ -1599,9 +1558,9 @@ export default function TourTemplate({ tour, siteUrl }: Props) {
               }}
             >
               {[
-                "Best price guarantee",
-                "Free cancellation options",
-                "Local team support 24/7",
+                t("Best price guarantee"),
+                t("Free cancellation options"),
+                t("Local team support 24/7"),
               ].map((t) => (
                 <div
                   key={t}
@@ -1630,13 +1589,9 @@ export default function TourTemplate({ tour, siteUrl }: Props) {
         <section className="related-tours-section">
           <div className="container">
             <div style={{ textAlign: "center", maxWidth: 640, margin: "0 auto" }}>
-              <p style={{ ...eyebrowStyle, marginBottom: 6 }}>You May Also Like</p>
-              <h2 style={{ ...dynamicH2Style, fontSize: "clamp(1.7rem, 3vw, 2.2rem)", marginBottom: 12 }}>
-                Recommended Morocco Itineraries
-              </h2>
-              <p style={{ ...bodyTextStyle, fontSize: "0.98rem", margin: 0 }}>
-                Explore more hand-crafted routes or ask us to merge your favorite days together.
-              </p>
+              <p style={{ ...eyebrowStyle, marginBottom: 6 }}>{t("You May Also Like")}</p>
+              <h2 style={{ ...dynamicH2Style, fontSize: "clamp(1.7rem, 3vw, 2.2rem)", marginBottom: 12 }}>{t("Recommended Morocco Itineraries")}</h2>
+              <p style={{ ...bodyTextStyle, fontSize: "0.98rem", margin: 0 }}>{t("Explore more hand-crafted routes or ask us to merge your favorite days together.")}</p>
             </div>
 
             <div className="related-tours-grid">
@@ -1658,8 +1613,7 @@ export default function TourTemplate({ tour, siteUrl }: Props) {
                       <p className="related-card-desc">{item.excerpt}</p>
 
                       <div className="related-card-footer">
-                        <Link href={`/tours/${item.slug}`} className="related-card-link">
-                          See this trip <span>↗</span>
+                        <Link href={`/tours/${item.slug}`} className="related-card-link">{t("See this trip")}{" "}<span>↗</span>
                         </Link>
                       </div>
                     </div>
@@ -1675,14 +1629,9 @@ export default function TourTemplate({ tour, siteUrl }: Props) {
       <section className="cta-section">
         <div className="container cta-grid">
           <div>
-            <h2 className="cta-title">Ready for a Morocco Adventure?</h2>
-            <p className="cta-desc">
-              Have questions about our Morocco trips, day trips or custom plans?
-              Contact our local team and let us help you plan the perfect
-              experience.
-            </p>
-            <Link href="/contact" className="cta-btn">
-              Get in Touch <IconMail />
+            <h2 className="cta-title">{t("Ready for a Morocco Adventure?")}</h2>
+            <p className="cta-desc">{t("Have questions about our Morocco trips, day trips or custom plans? Contact our local team and let us help you plan the perfect experience.")}</p>
+            <Link href="/contact" className="cta-btn">{t("Get in Touch")}{" "}<IconMail />
             </Link>
           </div>
 
@@ -1692,13 +1641,11 @@ export default function TourTemplate({ tour, siteUrl }: Props) {
                 <IconMail />
               </div>
               <div>
-                <p className="contact-label">Email us</p>
+                <p className="contact-label">{t("Email us")}</p>
                 <a
                   href="mailto:vacationstomorocco@gmail.com"
                   className="contact-value"
-                >
-                  vacationstomorocco@gmail.com
-                </a>
+                >vacationstomorocco@gmail.com</a>
               </div>
             </div>
             <div className="contact-item">
@@ -1706,7 +1653,7 @@ export default function TourTemplate({ tour, siteUrl }: Props) {
                 <IconHeadphones />
               </div>
               <div>
-                <p className="contact-label">Call us</p>
+                <p className="contact-label">{t("Call us")}</p>
                 <a href="tel:+212668422869" className="contact-value">
                   +212 668 422 869
                 </a>
@@ -1717,7 +1664,7 @@ export default function TourTemplate({ tour, siteUrl }: Props) {
                 <IconInstagram />
               </div>
               <div>
-                <p className="contact-label">Follow us</p>
+                <p className="contact-label">{t("Follow us")}</p>
                 <span className="contact-value">@vacationstomorocco</span>
               </div>
             </div>
@@ -1730,7 +1677,7 @@ export default function TourTemplate({ tour, siteUrl }: Props) {
         href={wa}
         target="_blank"
         rel="noopener noreferrer"
-        aria-label="Chat on WhatsApp"
+        aria-label={t("Chat on WhatsApp")}
         style={{
           position: "fixed",
           right: 24,

@@ -16,11 +16,16 @@ const nextConfig: NextConfig = {
   trailingSlash: true,
 
   async redirects() {
-    return ["tours", "trips"].map((section) => ({
-      source: `/${section}/:slug(${MOVED_BLOG_POSTS})/`,
-      destination: "/blog/:slug/",
-      permanent: true,
-    }));
+    return [
+      ...["tours", "trips"].map((section) => ({
+        source: `/${section}/:slug(${MOVED_BLOG_POSTS})/`,
+        destination: "/blog/:slug/",
+        permanent: true,
+      })),
+      // English lives at the root, without a language prefix
+      { source: "/en", destination: "/", permanent: true },
+      { source: "/en/:path+", destination: "/:path+/", permanent: true },
+    ];
   },
 
   compiler: {

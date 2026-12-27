@@ -1,3 +1,4 @@
+import { getI18n, localizeJsonLd } from "@/lib/i18n/server";
 // src/components/seo/CityToursJsonLd.tsx
 import React from "react";
 
@@ -64,6 +65,7 @@ export default function CityToursJsonLd({
   datePublished = "2025-01-01",
   dateModified = "2025-01-15",
 }: CityToursJsonLdProps) {
+  const { t } = getI18n();
   const SITE_URL = "https://vacationstomorocco.com";
   const BRAND_NAME = "Vacations to Morocco";
   const cleanPath = pagePath.startsWith("/") ? pagePath : `/${pagePath}`;
@@ -81,7 +83,7 @@ export default function CityToursJsonLd({
       sameAs: cityWikiUrl,
     },
     {
-      name: "Morocco",
+      name: t("Morocco"),
       sameAs: "https://en.wikipedia.org/wiki/Morocco",
     },
     ...aboutPlaces,
@@ -100,13 +102,13 @@ export default function CityToursJsonLd({
       address: {
         "@type": "PostalAddress",
         addressLocality: "Marrakech",
-        addressRegion: "Marrakech-Safi",
+        addressRegion: t("Marrakech-Safi"),
         postalCode: "40000",
         addressCountry: "MA",
       },
       areaServed: {
         "@type": "Country",
-        name: "Morocco",
+        name: t("Morocco"),
       },
     },
 
@@ -149,7 +151,7 @@ export default function CityToursJsonLd({
         : {}),
       mainEntity: {
         "@type": "ItemList",
-        name: `Private Morocco Trips starting from ${cityName}`,
+        name: t("Private Morocco Trips starting from {0}", cityName),
         numberOfItems: tours.length,
         itemListElement: tours.map((tour, index) => {
           const tourUrl = `${SITE_URL}/tours/${tour.slug.toLowerCase()}`;
@@ -204,19 +206,19 @@ export default function CityToursJsonLd({
         {
           "@type": "ListItem",
           position: 1,
-          name: "Home",
+          name: t("Home"),
           item: SITE_URL,
         },
         {
           "@type": "ListItem",
           position: 2,
-          name: "Morocco Trips Packages",
+          name: t("Morocco Trips Packages"),
           item: `${SITE_URL}/Morocco-tours-packages`,
         },
         {
           "@type": "ListItem",
           position: 3,
-          name: `Trips from ${cityName}`,
+          name: t("Trips from {0}", cityName),
           item: pageUrl,
         },
       ],
@@ -248,7 +250,7 @@ export default function CityToursJsonLd({
     <script
       type="application/ld+json"
       dangerouslySetInnerHTML={{
-        __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+        __html: JSON.stringify(localizeJsonLd(jsonLd)).replace(/</g, "\\u003c"),
       }}
     />
   );

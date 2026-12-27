@@ -1,3 +1,4 @@
+import { getI18n, localizeJsonLd } from "@/lib/i18n/server";
 interface FAQItem {
   question: string;
   answer: string;
@@ -24,6 +25,7 @@ export default function BlogPostJsonLd({
   authorName = "Vacations to Morocco",
   faqs = [],
 }: BlogPostJsonLdProps) {
+  const { t } = getI18n();
   const SITE_URL = "https://vacationstomorocco.com";
   const postUrl = `${SITE_URL}/blog/${slug}/`;
   const isBrandAuthor = authorName === "Vacations to Morocco";
@@ -75,13 +77,13 @@ export default function BlogPostJsonLd({
         {
           "@type": "ListItem",
           "position": 1,
-          "name": "Home",
+          "name": t("Home"),
           "item": SITE_URL,
         },
         {
           "@type": "ListItem",
           "position": 2,
-          "name": "Blog",
+          "name": t("Blog"),
           "item": `${SITE_URL}/blog/`,
         },
         {
@@ -119,7 +121,7 @@ export default function BlogPostJsonLd({
     <script
       type="application/ld+json"
       dangerouslySetInnerHTML={{
-        __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+        __html: JSON.stringify(localizeJsonLd(jsonLd)).replace(/</g, "\\u003c"),
       }}
     />
   );

@@ -1,7 +1,8 @@
 "use client";
 
+import { useI18n } from "@/lib/i18n/client";
 import { useMemo, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/LocaleLink";
 
 export type Tour = {
   id: number;
@@ -24,6 +25,7 @@ const ALLOWED_CITIES = ["Marrakech", "Tangier", "Casablanca", "Fes", "Agadir"];
 export default function MoroccoToursClient({
   tours = [],
 }: MoroccoToursClientProps) {
+  const { t } = useI18n();
   const [activeCity, setActiveCity] = useState("All Trips");
 
   const filterCities = ["All Trips", ...ALLOWED_CITIES];
@@ -36,12 +38,12 @@ export default function MoroccoToursClient({
   }, [tours, activeCity]);
 
   const sectionTitle =
-    activeCity === "All Trips" ? "All Morocco Trips" : `${activeCity} Departures`;
+    activeCity === "All Trips" ? t("All Morocco Trips") : t("{0} Departures", t(activeCity));
 
   const sectionCopy =
     activeCity === "All Trips"
-      ? "Browse our complete collection of private Morocco desert routes, old imperial city explorations, and customizable itineraries."
-      : `Handcrafted private trips and custom itineraries departing directly from ${activeCity}.`;
+      ? t("Browse our complete collection of private Morocco desert routes, old imperial city explorations, and customizable itineraries.")
+      : t("Handcrafted private trips and custom itineraries departing directly from {0}.", t(activeCity));
 
   return (
     <div style={{ background: "#f8f7f3" }}>
@@ -90,7 +92,7 @@ export default function MoroccoToursClient({
                   letterSpacing: "0.01em",
                 }}
               >
-                {city}
+                {t(city)}
               </button>
             );
           })}
@@ -134,12 +136,8 @@ export default function MoroccoToursClient({
                   margin: "0 0 12px",
                   color: "#1a1a1a",
                 }}
-              >
-                No trips found for this departure city
-              </h3>
-              <p style={{ color: "#6b6b6b", marginBottom: 24 }}>
-                We can create a custom private route from {activeCity} on request.
-              </p>
+              >{t("No trips found for this departure city")}</h3>
+              <p style={{ color: "#6b6b6b", marginBottom: 24 }}>{t("We can create a custom private route from {0} on request.", t(activeCity))}</p>
               <button
                 type="button"
                 onClick={() => setActiveCity("All Trips")}
@@ -152,9 +150,7 @@ export default function MoroccoToursClient({
                   border: "none",
                   cursor: "pointer",
                 }}
-              >
-                View all trips
-              </button>
+              >{t("View all trips")}</button>
             </div>
           ) : (
             <div
@@ -267,8 +263,7 @@ export default function MoroccoToursClient({
                           textTransform: "uppercase",
                           marginBottom: 8,
                         }}
-                      >
-                        From {tour.city || "Morocco"}
+                      >{t("From")}{" "}{tour.city || t("Morocco")}
                       </span>
 
                       <h3
@@ -298,7 +293,7 @@ export default function MoroccoToursClient({
                         }}
                       >
                         {desc ||
-                          `Overview of ${tour.title}. A private Morocco trip with flexible pacing and local team guides.`}
+                          t("Overview of {0}. A private Morocco trip with flexible pacing and local team guides.", tour.title)}
                       </p>
                     </div>
 
@@ -320,9 +315,7 @@ export default function MoroccoToursClient({
                           fontSize: "0.9rem",
                           textDecoration: "none",
                         }}
-                      >
-                        See this trip
-                        <svg
+                      >{t("See this trip")}<svg
                           width="16"
                           height="16"
                           viewBox="0 0 16 16"

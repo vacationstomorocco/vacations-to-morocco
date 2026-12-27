@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { type Lang, DEFAULT_LANG, LANGS, isLang, prefixPath } from "@/lib/i18n/config";
 
 // 🟢 Revalidate sitemap every hour so new WP tours/blogs appear automatically
 export const revalidate = 3600;
@@ -39,7 +40,13 @@ const TOUR_DEPARTURE_PATHS = [
   "/morocco-tours-from-tangier",
 ] as const;
 
-type WpItem = { slug: string; lastModified?: Date };
+type WpItem = {
+  slug: string;
+  lastModified?: Date;
+  language: Lang;
+  /** Slug of the English original (the item's own slug when it is English) */
+  original: string;
+};
 
 // --- Fetch slugs + real "last modified" dates from WordPress ---
 // Tries each endpoint in order (e.g. "tours" then "tour") and pages through
@@ -52,7 +59,7 @@ async function fetchItems(endpoints: string[]): Promise<WpItem[]> {
     for (let page = 1; page <= 10; page++) {
       try {
         const res = await fetch(
-          `${WP_API_URL}/${endpoint}?per_page=100&page=${page}&_fields=slug,modified_gmt`,
+          `${WP_API_URL}/${endpoint}?per_page=100&page=${page}&_fields=slug,modified_gmt,acf.language,acf.english_slug`,
           { next: { revalidate: 3600 } }
         );
         if (!res.ok) break;
@@ -67,8 +74,11 @@ async function fetchItems(endpoints: string[]): Promise<WpItem[]> {
           const lastModified = t?.modified_gmt
             ? new Date(`${t.modified_gmt}Z`)
             : undefined;
+          const code = [t?.acf?.language].flat()[0];
           items.push({
             slug,
+            language: isLang(code) ? code : DEFAULT_LANG,
+            original: String(t?.acf?.english_slug || "").trim() || slug,
             lastModified:
               lastModified && !isNaN(lastModified.getTime()) ? lastModified : undefined,
           });
@@ -125,6 +135,33 @@ function removeDuplicateUrls(
   );
 }
 
+/** One entry per language, each listing the others (hreflang). */
+function translatedPages(siteUrl: string, paths: readonly string[]): MetadataRoute.Sitemap {
+  return paths.flatMap((path) => {
+    const languages = Object.fromEntries(
+      LANGS.map((l) => [l, siteUrl + prefixPath(path, l)])
+    );
+    return LANGS.map((l) => ({ url: languages[l], alternates: { languages } }));
+  });
+}
+
+/** Tours and posts are only listed in the languages they exist in. */
+function contentPages(siteUrl: string, base: string, items: WpItem[]): MetadataRoute.Sitemap {
+  const urlOf = (i: WpItem) => siteUrl + prefixPath(`${base}/${i.slug}`, i.language);
+  return items.map((item) => {
+    const versions = items.filter((i) => i.original === item.original);
+    return {
+      url: urlOf(item),
+      lastModified: item.lastModified,
+      ...(versions.length > 1 && {
+        alternates: {
+          languages: Object.fromEntries(versions.map((i) => [i.language, urlOf(i)])),
+        },
+      }),
+    };
+  });
+}
+
 // --- Main Next.js Sitemap Handler ---
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -144,39 +181,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // if it is accurate. So static pages get no lastModified (instead of "now"),
   // and WordPress pages get their real modified date.
 
-  const staticPages: MetadataRoute.Sitemap = STATIC_PATHS.map((path) => ({
-    url: path === "" ? `${siteUrl}/` : `${siteUrl}${path}/`,
-  }));
-
-  const destinationPages: MetadataRoute.Sitemap = DESTINATION_PATHS.map((path) => ({
-    url: `${siteUrl}${path}/`,
-  }));
-
-  const tourDeparturePages: MetadataRoute.Sitemap = TOUR_DEPARTURE_PATHS.map((path) => ({
-    url: `${siteUrl}${path}/`,
-  }));
-
-  const tourPages: MetadataRoute.Sitemap = tours.map((t) => ({
-    url: `${siteUrl}/tours/${t.slug}/`,
-    lastModified: t.lastModified,
-  }));
-
-  const dayTripPages: MetadataRoute.Sitemap = dayTrips.map((t) => ({
-    url: `${siteUrl}/trips/${t.slug}/`,
-    lastModified: t.lastModified,
-  }));
-
-  const blogPages: MetadataRoute.Sitemap = blogPosts.map((t) => ({
-    url: `${siteUrl}/blog/${t.slug}/`,
-    lastModified: t.lastModified,
-  }));
-
   return removeDuplicateUrls([
-    ...staticPages,
-    ...destinationPages,
-    ...tourDeparturePages,
-    ...tourPages,
-    ...dayTripPages,
-    ...blogPages,
+    ...translatedPages(siteUrl, STATIC_PATHS),
+    ...translatedPages(siteUrl, DESTINATION_PATHS),
+    ...translatedPages(siteUrl, TOUR_DEPARTURE_PATHS),
+    ...contentPages(siteUrl, "/tours", tours),
+    ...contentPages(siteUrl, "/trips", dayTrips),
+    ...contentPages(siteUrl, "/blog", blogPosts),
   ]);
 }

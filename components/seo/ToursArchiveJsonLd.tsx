@@ -1,3 +1,4 @@
+import { getI18n, localizeJsonLd } from "@/lib/i18n/server";
 // src/components/seo/ToursArchiveJsonLd.tsx
 import React from "react";
 
@@ -37,6 +38,7 @@ export default function ToursArchiveJsonLd({
   seoDescription = "Discover tailor-made Sahara desert trips, old imperial cities, and Atlas mountain excursions. Private guided trips starting from Marrakech, Casablanca, Tangier, Fes, Agadir, Essaouira, Ouarzazate, Errachidia, and Rabat.",
   pagePath = "/tours",
 }: ToursArchiveJsonLdProps) {
+  const { t } = getI18n();
   const SITE_URL = "https://vacationstomorocco.com";
   const BRAND_NAME = "Vacations to Morocco";
   const cleanPath = pagePath.startsWith("/") ? pagePath : `/${pagePath}`;
@@ -66,15 +68,15 @@ export default function ToursArchiveJsonLd({
       priceRange: "$$",
       address: {
         "@type": "PostalAddress",
-        streetAddress: "Derb Dabachi, Medina",
+        streetAddress: t("Derb Dabachi, Medina"),
         addressLocality: "Marrakech",
-        addressRegion: "Marrakech-Safi",
+        addressRegion: t("Marrakech-Safi"),
         postalCode: "40000",
         addressCountry: "MA",
       },
       areaServed: {
         "@type": "Country",
-        name: "Morocco",
+        name: t("Morocco"),
       },
     },
 
@@ -109,7 +111,7 @@ export default function ToursArchiveJsonLd({
     {
       "@type": "ItemList",
       "@id": `${pageUrl}/#itemlist`,
-      name: "All Morocco Private Trip Packages",
+      name: t("All Morocco Private Trip Packages"),
       description: seoDescription,
       numberOfItems: uniqueTours.length,
       itemListElement: uniqueTours.map((tour, index) => {
@@ -124,8 +126,8 @@ export default function ToursArchiveJsonLd({
 
         const locationText =
           tour.startLocation && tour.endLocation
-            ? `${tour.startLocation} to ${tour.endLocation}`
-            : tour.city || tour.startLocation || "Morocco";
+            ? t("{0} to {1}", tour.startLocation, tour.endLocation)
+            : tour.city || tour.startLocation || t("Morocco");
 
         return {
           "@type": "ListItem",
@@ -180,13 +182,13 @@ export default function ToursArchiveJsonLd({
         {
           "@type": "ListItem",
           position: 1,
-          name: "Home",
+          name: t("Home"),
           item: SITE_URL,
         },
         {
           "@type": "ListItem",
           position: 2,
-          name: "All Trips",
+          name: t("All Trips"),
           item: pageUrl,
         },
       ],
@@ -218,7 +220,7 @@ export default function ToursArchiveJsonLd({
     <script
       type="application/ld+json"
       dangerouslySetInnerHTML={{
-        __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+        __html: JSON.stringify(localizeJsonLd(jsonLd)).replace(/</g, "\\u003c"),
       }}
     />
   );

@@ -1,3 +1,4 @@
+import { localizeJsonLd } from "@/lib/i18n/server";
 import { DayTrip } from "@/components/DayTripsClient";
 
 interface FAQItem {
@@ -91,7 +92,7 @@ export default function DayTripsArchiveJsonLd({ dayTrips, faqs }: DayTripsArchiv
     <script
       type="application/ld+json"
       dangerouslySetInnerHTML={{
-        __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+        __html: JSON.stringify(localizeJsonLd(jsonLd)).replace(/</g, "\\u003c"),
       }}
     />
   );

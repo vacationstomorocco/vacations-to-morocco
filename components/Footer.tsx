@@ -1,14 +1,16 @@
+import { getI18n } from "@/lib/i18n/server";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/LocaleLink";
 
 export default function Footer() {
+  const { t } = getI18n();
   return (
     <footer className="bg-[#0b131d] text-[#8e9ba7] pt-20 font-sans">
       <div className="max-w-[1340px] mx-auto px-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-x-12 gap-y-16 pb-16">
         
         {/* Column 1: Brand */}
         <div>
-          <Link href="/" className="inline-block mb-6" aria-label="Vacations to Morocco home">
+          <Link href="/" className="inline-block mb-6" aria-label={t("Vacations to Morocco home")}>
             <Image
               src="/picture/vacations-to-morocco-logo.png"
               alt="Vacations to Morocco"
@@ -18,21 +20,19 @@ export default function Footer() {
               style={{ height: "99px", width: "auto", objectFit: "contain", filter: "brightness(0) invert(1)" }}
             />
           </Link>
-          <p className="text-[15px] leading-relaxed pr-4 text-[#a3b1c2]">
-            Vacations to Morocco is a local travel company based in Morocco. We put together real, private trips across the country with a passionate local team.
-          </p>
+          <p className="text-[15px] leading-relaxed pr-4 text-[#a3b1c2]">{t("Vacations to Morocco is a local travel company based in Morocco. We put together real, private trips across the country with a passionate local team.")}</p>
         </div>
 
         {/* Column 2: Quick Links */}
         <div>
-          <h3 className="text-white text-sm font-bold tracking-widest uppercase mb-8">Quick Links</h3>
+          <h3 className="text-white text-sm font-bold tracking-widest uppercase mb-8">{t("Quick Links")}</h3>
           <ul className="flex flex-col gap-4">
             {[
-              { label: "Home", href: "/" },
-              { label: "Morocco Trips", href: "/morocco-tours" },
-              { label: "About Us", href: "/about-us" },
-              { label: "Blog", href: "/blog" },
-              { label: "Contact Us", href: "/contact" },
+              { label: t("Home"), href: "/" },
+              { label: t("Morocco Trips"), href: "/morocco-tours" },
+              { label: t("About Us"), href: "/about-us" },
+              { label: t("Blog"), href: "/blog" },
+              { label: t("Contact Us"), href: "/contact" },
             ].map((link) => (
               <li key={link.label}>
                 <Link href={link.href} className="text-[15px] text-[#a3b1c2] hover:text-white hover:pl-1 transition-all">
@@ -45,7 +45,7 @@ export default function Footer() {
 
         {/* Column 3: Contact Info */}
         <div>
-          <h3 className="text-white text-sm font-bold tracking-widest uppercase mb-8">Contact Info</h3>
+          <h3 className="text-white text-sm font-bold tracking-widest uppercase mb-8">{t("Contact Info")}</h3>
           <ul className="flex flex-col gap-5">
             {/* Phone */}
             <li className="flex items-center gap-4">
@@ -86,7 +86,7 @@ export default function Footer() {
                   <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z" />
                 </svg>
               </div>
-              <span className="text-[15px] text-[#a3b1c2]">Marrakech, Morocco 40000</span>
+              <span className="text-[15px] text-[#a3b1c2]">{t("Marrakech, Morocco 40000")}</span>
             </li>
 
             {/* Hours */}
@@ -96,14 +96,14 @@ export default function Footer() {
                   <path strokeLinecap="round" strokeLinejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
                 </svg>
               </div>
-              <span className="text-[15px] text-[#a3b1c2]">Monday - Sunday: 24/7</span>
+              <span className="text-[15px] text-[#a3b1c2]">{t("Monday - Sunday: 24/7")}</span>
             </li>
           </ul>
         </div>
 
         {/* Column 4: Payment Methods */}
         <div>
-          <h3 className="text-white text-sm font-bold tracking-widest uppercase mb-8">Payment Methods</h3>
+          <h3 className="text-white text-sm font-bold tracking-widest uppercase mb-8">{t("Payment Methods")}</h3>
           
           <div className="flex items-center gap-4 mb-8">
             <svg viewBox="0 0 36 24" width="48" height="32">
@@ -113,24 +113,20 @@ export default function Footer() {
             </svg>
             <svg viewBox="0 0 36 24" width="48" height="32">
               <rect width="36" height="24" rx="3" fill="#ffffff"/>
-              <text x="5" y="17" fontFamily="Arial" fontStyle="italic" fontWeight="bold" fontSize="12" fill="#1434cb">VISA</text>
+              <text x="5" y="17" fontFamily="Arial" fontStyle="italic" fontWeight="bold" fontSize="12" fill="#1434cb">{t("VISA")}</text>
             </svg>
             <svg viewBox="0 0 45 24" width="60" height="32">
               <rect width="45" height="24" rx="3" fill="#ffffff"/>
-              <text x="5" y="16" fontFamily="Arial" fontStyle="italic" fontWeight="bold" fontSize="11" fill="#003087">PayPal</text>
+              <text x="5" y="16" fontFamily="Arial" fontStyle="italic" fontWeight="bold" fontSize="11" fill="#003087">{t("PayPal")}</text>
             </svg>
           </div>
 
-          <p className="text-[14px] text-[#a3b1c2] mb-4">
-            We accept secure payments worldwide
-          </p>
+          <p className="text-[14px] text-[#a3b1c2] mb-4">{t("We accept secure payments worldwide")}</p>
           
           <div className="flex items-center gap-2 text-[#d96c27] text-sm font-medium">
             <svg fill="none" viewBox="0 0 24 24" strokeWidth="1.5" stroke="currentColor" className="w-4 h-4">
               <path strokeLinecap="round" strokeLinejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 1 0-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 0 0 2.25-2.25v-6.75a2.25 2.25 0 0 0-2.25-2.25H6.75a2.25 2.25 0 0 0-2.25 2.25v6.75a2.25 2.25 0 0 0 2.25 2.25Z" />
-            </svg>
-            100% Secure Payment
-          </div>
+            </svg>{t("100% Secure Payment")}</div>
         </div>
       </div>
 
@@ -139,7 +135,7 @@ export default function Footer() {
 
       {/* Follow Us Section */}
       <div className="flex flex-col items-center pt-10 pb-4">
-        <h3 className="text-white text-[15px] font-serif tracking-[0.15em] uppercase">FOLLOW US</h3>
+        <h3 className="text-white text-[15px] font-serif tracking-[0.15em] uppercase">{t("FOLLOW US")}</h3>
         <div className="w-8 h-[2px] bg-[#d96c27] mt-3 mb-8"></div>
         
         <div className="flex gap-5">
@@ -198,7 +194,7 @@ export default function Footer() {
 
       {/* Copyright Bar */}
       <div className="bg-[#080d12] w-full mt-6 py-6 border-t border-[#111c26] text-center text-[13px] text-[#5b6a7a]">
-        <p>© {new Date().getFullYear()} Vacations to Morocco. All Rights Reserved.</p>
+        <p>© {new Date().getFullYear()}{" "}{t("Vacations to Morocco. All Rights Reserved.")}</p>
       </div>
     </footer>
   );

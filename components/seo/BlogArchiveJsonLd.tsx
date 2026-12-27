@@ -1,3 +1,4 @@
+import { localizeJsonLd } from "@/lib/i18n/server";
 interface BlogItem {
   title: string;
   description: string;
@@ -74,7 +75,7 @@ export default function BlogArchiveJsonLd({ blogs }: BlogArchiveJsonLdProps) {
     <script
       type="application/ld+json"
       dangerouslySetInnerHTML={{
-        __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+        __html: JSON.stringify(localizeJsonLd(jsonLd)).replace(/</g, "\\u003c"),
       }}
     />
   );

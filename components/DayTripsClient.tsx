@@ -1,7 +1,8 @@
 "use client";
 
+import { useI18n } from "@/lib/i18n/client";
 import { useMemo, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/LocaleLink";
 import Image from "next/image";
 
 export type DayTrip = {
@@ -28,6 +29,7 @@ type Props = {
 };
 
 export default function DayTripsClient({ dayTrips = [], cities = [] }: Props) {
+  const { t } = useI18n();
   // Default to "all" so all WordPress day trips are visible immediately
   const [selectedCity, setSelectedCity] = useState<string>("all");
 
@@ -55,7 +57,7 @@ export default function DayTripsClient({ dayTrips = [], cities = [] }: Props) {
 
       <div className="dtc-controls">
         <div className="dtc-group">
-          <label className="dtc-label">Departure City</label>
+          <label className="dtc-label">{t("Departure City")}</label>
           <div className="dtc-cities">
             <button
               type="button"
@@ -63,7 +65,7 @@ export default function DayTripsClient({ dayTrips = [], cities = [] }: Props) {
               className={`dtc-city-btn ${selectedCity === "all" ? "active" : ""}`}
             >
               <span className="dtc-emoji">✨</span>
-              <span>All Cities</span>
+              <span>{t("All Cities")}</span>
             </button>
 
             {cities.map((city) => (
@@ -85,16 +87,12 @@ export default function DayTripsClient({ dayTrips = [], cities = [] }: Props) {
       <div className="dtc-results">
         {filteredTrips.length === 0 ? (
           <div className="dtc-empty">
-            <p>
-              No day trips found
-              {selectedCity !== "all"
-                ? ` departing from ${cities.find((c) => c.slug === selectedCity)?.name || selectedCity}`
+            <p>{t("No day trips found")}{selectedCity !== "all"
+                ? t(" departing from {0}", cities.find((c) => c.slug === selectedCity)?.name || selectedCity)
                 : ""}
               .
             </p>
-            <Link href="/contact" className="dtc-empty-btn">
-              Request Custom Day Trip
-            </Link>
+            <Link href="/contact" className="dtc-empty-btn">{t("Request Custom Day Trip")}</Link>
           </div>
         ) : (
           <div className="dtc-grid">
@@ -127,23 +125,23 @@ export default function DayTripsClient({ dayTrips = [], cities = [] }: Props) {
                       {/* TAG CHIPS MATCHING YOUR IMAGE */}
                       <div className="dtc-chips">
                         <span className="dtc-chip">
-                          📍 {trip.location || `${trip.city} Excursion`}
+                          📍 {trip.location || t("{0} Excursion", trip.city)}
                         </span>
                         <span className="dtc-chip">
-                          ⏱️ {trip.duration || "1 Day"}
+                          ⏱️ {trip.duration || t("1 Day")}
                         </span>
                       </div>
 
                       {/* PRICE BADGE MATCHING YOUR IMAGE */}
                       <div className="dtc-price-row">
                         <span className="dtc-price-pill">
-                          {price > 0 ? `From €${price}` : "Inquire Price"}
+                          {price > 0 ? t("From €{0}", price) : t("Inquire Price")}
                         </span>
                       </div>
 
                       {/* LINK TEXT */}
                       <div className="dtc-footer">
-                        <span className="dtc-more">View Tour Details →</span>
+                        <span className="dtc-more">{t("View Tour Details →")}</span>
                       </div>
                     </div>
                   </Link>

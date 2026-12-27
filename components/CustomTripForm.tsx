@@ -1,8 +1,10 @@
 "use client";
 
+import { useI18n } from "@/lib/i18n/client";
 import { FormEvent, useState } from "react";
 
 export default function CustomTripForm() {
+  const { t } = useI18n();
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -49,36 +51,35 @@ export default function CustomTripForm() {
       {/* Name + Email */}
       <div className="cf-row-2">
         <label className="cf-field">
-          <span>Full Name</span>
-          <input name="name" required placeholder="Your full name" />
+          <span>{t("Full Name")}</span>
+          <input name="name" required placeholder={t("Your full name")} />
         </label>
         <label className="cf-field">
-          <span>Email Address</span>
+          <span>{t("Email Address")}</span>
           <input
             name="email"
             type="email"
             required
-            placeholder="Your email address"
+            placeholder={t("Your email address")}
           />
         </label>
       </div>
 
       {/* WhatsApp optional */}
       <label className="cf-field">
-        <span>
-          WhatsApp <em>(optional)</em>
+        <span>WhatsApp{" "}<em>{t("(optional)")}</em>
         </span>
-        <input name="whatsapp" placeholder="Your WhatsApp number" />
+        <input name="whatsapp" placeholder={t("Your WhatsApp number")} />
       </label>
 
       {/* Message */}
       <label className="cf-field">
-        <span>Message</span>
+        <span>{t("Message")}</span>
         <textarea
           name="message"
           rows={5}
           required
-          placeholder="Tell us about your trip, interests, or any questions..."
+          placeholder={t("Tell us about your trip, interests, or any questions...")}
         />
       </label>
 
@@ -98,20 +99,16 @@ export default function CustomTripForm() {
           <path d="m22 2-7 20-4-9-9-4Z" />
           <path d="M22 2 11 13" />
         </svg>
-        {status === "loading" ? "Sending..." : "Send Message"}
+        {status === "loading" ? t("Sending...") : t("Send Message")}
       </button>
 
       {/* Feedback Messages */}
       {status === "success" ? (
-        <p className="cf-ok" role="status">
-          Thank you! Your message has been sent. We will contact you shortly.
-        </p>
+        <p className="cf-ok" role="status">{t("Thank you! Your message has been sent. We will contact you shortly.")}</p>
       ) : null}
 
       {status === "error" ? (
-        <p className="cf-err" role="alert">
-          Something went wrong. Please try again or WhatsApp us.
-        </p>
+        <p className="cf-err" role="alert">{t("Something went wrong. Please try again or WhatsApp us.")}</p>
       ) : null}
     </form>
   );

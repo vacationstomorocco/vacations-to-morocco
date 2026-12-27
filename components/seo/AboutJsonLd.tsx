@@ -1,3 +1,4 @@
+import { localizeJsonLd } from "@/lib/i18n/server";
 export default function AboutJsonLd() {
   const SITE_URL = "https://vacationstomorocco.com";
   const PAGE_URL = `${SITE_URL}/about`;
@@ -76,7 +77,7 @@ export default function AboutJsonLd() {
     <script
       type="application/ld+json"
       dangerouslySetInnerHTML={{
-        __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+        __html: JSON.stringify(localizeJsonLd(jsonLd)).replace(/</g, "\\u003c"),
       }}
     />
   );

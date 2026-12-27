@@ -1,5 +1,6 @@
 "use client";
 
+import { useI18n } from "@/lib/i18n/client";
 import { FormEvent, useState } from "react";
 
 const BRAND_NAME = "Vacations to Morocco";
@@ -11,33 +12,25 @@ interface BlogBookingCardProps {
 }
 
 export default function BlogBookingCard({ postTitle }: BlogBookingCardProps) {
+  const { t } = useI18n();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState(
-    "Travel dates, number of travelers and any special requests..."
+    t("Travel dates, number of travelers and any special requests...")
   );
 
   const wa = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
-    `Hello, I read your article "${postTitle}" and I want help planning a Morocco trip.`
+    t("Hello, I read your article \"{0}\" and I want help planning a Morocco trip.", postTitle)
   )}`;
 
   function onInquiry(e: FormEvent) {
     e.preventDefault();
 
     // Build plain text body first, then encode ONCE (this was the bug)
-    const bodyText = `Hello ${BRAND_NAME},
-
-I read your article: ${postTitle}
-
-Name: ${name}
-Email: ${email}
-
-Message:
-${message}
-`;
+    const bodyText = t("Hello {0},\n\nI read your article: {1}\n\nName: {2}\nEmail: {3}\n\nMessage:\n{4}\n", BRAND_NAME, postTitle, name, email, message);
 
     const mailto = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(
-      `Trip inquiry from blog: ${postTitle}`
+      t("Trip inquiry from blog: {0}", postTitle)
     )}&body=${encodeURIComponent(bodyText)}`;
 
     window.location.href = mailto;
@@ -45,9 +38,7 @@ ${message}
 
   return (
     <div className="booking-card">
-      <p className="eyebrow" style={{ marginBottom: 8 }}>
-        Plan Your Trip
-      </p>
+      <p className="eyebrow" style={{ marginBottom: 8 }}>{t("Plan Your Trip")}</p>
 
       <p
         style={{
@@ -56,10 +47,7 @@ ${message}
           color: "var(--muted)",
           lineHeight: "1.4",
         }}
-      >
-        The final itinerary depends on your travel dates, group size,
-        accommodation level and any changes you request.
-      </p>
+      >{t("The final itinerary depends on your travel dates, group size, accommodation level and any changes you request.")}</p>
 
       <div
         style={{
@@ -70,26 +58,26 @@ ${message}
           color: "var(--muted)",
         }}
       >
-        <span>Response time</span>
-        <strong style={{ color: "var(--forest)" }}>Within 24h</strong>
+        <span>{t("Response time")}</span>
+        <strong style={{ color: "var(--forest)" }}>{t("Within 24h")}</strong>
       </div>
 
       <form onSubmit={onInquiry} style={{ display: "grid", gap: 14 }}>
         {/* Your Name field above Email */}
         <div className="booking-field">
-          <label>Your Name</label>
+          <label>{t("Your Name")}</label>
           <input
             type="text"
             required
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="John Doe"
+            placeholder={t("John Doe")}
           />
         </div>
 
         {/* Email address field */}
         <div className="booking-field">
-          <label>Email address</label>
+          <label>{t("Email address")}</label>
           <input
             type="email"
             required
@@ -101,7 +89,7 @@ ${message}
 
         {/* Your message field */}
         <div className="booking-field">
-          <label>Your message</label>
+          <label>{t("Your message")}</label>
           <textarea
             required
             rows={4}
@@ -119,9 +107,7 @@ ${message}
           />
         </div>
 
-        <button type="submit" className="button button-primary booking-button">
-          Send Request
-        </button>
+        <button type="submit" className="button button-primary booking-button">{t("Send Request")}</button>
 
         <a
           href={wa}
@@ -130,8 +116,7 @@ ${message}
           className="button button-outline"
           style={{ width: "100%" }}
         >
-          <IconWhatsApp /> WhatsApp us
-        </a>
+          <IconWhatsApp />{" "}{t("WhatsApp us")}</a>
       </form>
     </div>
   );

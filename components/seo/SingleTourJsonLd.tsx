@@ -1,3 +1,4 @@
+import { getI18n, localizeJsonLd } from "@/lib/i18n/server";
 // src/components/seo/SingleTourJsonLd.tsx
 import React from "react";
 
@@ -16,6 +17,7 @@ export default function SingleTourJsonLd({
   tour,
   siteUrl = "https://vacationstomorocco.com",
 }: SingleTourJsonLdProps) {
+  const { t } = getI18n();
   if (!tour || !tour.title) return null;
 
   const cleanSiteUrl = siteUrl.replace(/\/$/, "");
@@ -35,7 +37,7 @@ export default function SingleTourJsonLd({
     tour.seoDescription ||
     (Array.isArray(tour.overviewParagraphs) ? tour.overviewParagraphs.join(" ") : "") ||
     tour.quickAnswer ||
-    `Private guided trip in Morocco: ${tour.title}`
+    t("Private guided trip in Morocco: {0}", tour.title)
   );
 
   const price = tour.tourPrice && Number(tour.tourPrice) > 0 ? Number(tour.tourPrice) : 390;
@@ -44,7 +46,7 @@ export default function SingleTourJsonLd({
   // 3. Day-by-Day Itinerary
   const itineraryList = Array.isArray(tour.itinerary) && tour.itinerary.length > 0
     ? tour.itinerary.map((day: any, idx: number) => {
-        const dayTitle = safeText(day?.title || `Day ${idx + 1}`);
+        const dayTitle = safeText(day?.title || t("Day {0}", idx + 1));
         const dayDesc = Array.isArray(day?.paragraphs)
           ? day.paragraphs.map((p: any) => safeText(p)).join(" ")
           : safeText(day?.paragraphs || "");
@@ -88,9 +90,9 @@ export default function SingleTourJsonLd({
       name: tour.title,
       description: description,
       image: images,
-      category: "Private Guided Morocco Trips",
-      touristType: "International Travelers",
-      itinerary: tour.duration || "Multi-Day Trip",
+      category: t("Private Guided Morocco Trips"),
+      touristType: t("International Travelers"),
+      itinerary: tour.duration || t("Multi-Day Trip"),
       provider: {
         "@id": `${cleanSiteUrl}/#organization`,
       },
@@ -145,13 +147,13 @@ export default function SingleTourJsonLd({
         {
           "@type": "ListItem",
           position: 1,
-          name: "Home",
+          name: t("Home"),
           item: cleanSiteUrl,
         },
         {
           "@type": "ListItem",
           position: 2,
-          name: "Trips",
+          name: t("Trips"),
           item: `${cleanSiteUrl}/tours`,
         },
         {
@@ -189,7 +191,7 @@ export default function SingleTourJsonLd({
     <script
       type="application/ld+json"
       dangerouslySetInnerHTML={{
-        __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+        __html: JSON.stringify(localizeJsonLd(jsonLd)).replace(/</g, "\\u003c"),
       }}
     />
   );
