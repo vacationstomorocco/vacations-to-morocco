@@ -3,7 +3,6 @@ import { type LangParams, getI18n, localizeMetadata, setLang, localizeJsonLd } f
 
 import type { Metadata } from "next";
 import Link from "@/components/LocaleLink";
-import ToursArchiveJsonLd from "@/components/seo/ToursArchiveJsonLd";
 import MoroccoToursClient from "@/components/MoroccoToursClient";
 import { getAllTours, isDayTrip, ExtendedTourData } from "@/lib/wordpress";
 
@@ -25,9 +24,9 @@ const BRAND_NAME = "Vacations to Morocco";
 const HERO_IMAGE = "/picture/all-morocco-tours.webp";
 
 const metadata: Metadata = {
-  title: "Private Morocco Trips & Luxury Custom Itineraries | Vacations to Morocco",
+  title: "Private Morocco Tours & Desert Trips",
   description:
-    "Discover tailor-made Sahara desert trips, old imperial cities, and Atlas mountain excursions. Private guided trips starting from Marrakech, Tangier, Casablanca, Fes, and Agadir.",
+    "Private Morocco tours to the Sahara desert, imperial cities and Atlas Mountains. Start from Marrakech, Fes, Tangier, Casablanca or Agadir.",
   keywords: [
     "Morocco trips",
     "private Morocco trips",
@@ -185,30 +184,12 @@ export default async function MoroccoToursPage({ params }: LangParams) {
     "@context": "https://schema.org",
     "@graph": [
       {
-        "@type": "TravelAgency",
-        "@id": `${SITE_URL}/#organization`,
-        name: BRAND_NAME,
-        url: SITE_URL,
-        logo: `${SITE_URL}/images/logo.png`,
-        sameAs: [
-          "https://en.wikipedia.org/wiki/Tourism_in_Morocco",
-          "https://en.wikipedia.org/wiki/Morocco",
-        ],
-        areaServed: { "@type": "Country", name: "Morocco" },
-        contactPoint: {
-          "@type": "ContactPoint",
-          contactType: "customer service",
-          url: `${SITE_URL}/contact`,
-        },
-      },
-      {
         "@type": "CollectionPage",
         "@id": `${PAGE_URL}#webpage`,
         name: "Private Morocco Trips & Custom Itineraries",
         description:
           "Browse private guided trips in Morocco including Sahara desert expeditions, old imperial city circuits, and Atlas mountain adventures.",
         url: PAGE_URL,
-        sameAs: ["https://en.wikipedia.org/wiki/Tourism_in_Morocco"],
         breadcrumb: { "@id": `${PAGE_URL}#breadcrumb` },
       },
       {
@@ -271,7 +252,6 @@ export default async function MoroccoToursPage({ params }: LangParams) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(localizeJsonLd(jsonLd)) }}
       />
-      <ToursArchiveJsonLd tours={tours} />
 
       <main style={{ background: "#f8f7f3", minHeight: "100vh" }}>
         {/* ── FULL-BLEED BACKGROUND HERO ── */}

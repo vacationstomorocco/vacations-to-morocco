@@ -81,7 +81,7 @@ export default function getHomeSeoJson(data?: HomeSeoData) {
         logo: {
           "@type": "ImageObject",
           "@id": `${SITE_URL}/#logo`,
-          url: `${SITE_URL}/picture/vacations-to-morocco.png`,
+          url: `${SITE_URL}/picture/vacations-to-morocco-logo.png`,
           caption: BRAND_NAME,
         },
         image: `${SITE_URL}/picture/all-morocco-tours.webp`,
@@ -205,14 +205,6 @@ export default function getHomeSeoJson(data?: HomeSeoData) {
               name: "Custom Bespoke Morocco Travel Packages",
             },
           ],
-        },
-        // Social proof & Review Schema
-        aggregateRating: {
-          "@type": "AggregateRating",
-          ratingValue: data?.ratingValue ?? 4.9,
-          reviewCount: data?.reviewCount ?? 184,
-          bestRating: "5",
-          worstRating: "1",
         },
       },
     ],

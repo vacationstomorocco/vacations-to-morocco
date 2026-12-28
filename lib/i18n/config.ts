@@ -49,7 +49,9 @@ export function stripLang(pathname: string | null): string {
   const lang = langFromPath(pathname);
   let path = pathname || "/";
   if (lang !== DEFAULT_LANG) path = path.slice(lang.length + 1);
-  return englishPath(path.replace(/\/+$/, "") || "/", lang);
+  path = path.replace(/\/+$/, "") || "/";
+  if (path === "/index") path = "/"; // name of the static home page on Vercel
+  return englishPath(path, lang);
 }
 
 /** English path -> address in `lang`: "/contact" -> "/es/contacto/" */

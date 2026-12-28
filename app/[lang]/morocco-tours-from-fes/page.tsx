@@ -11,16 +11,16 @@ const SITE_URL = "https://vacationstomorocco.com";
 const PAGE_PATH = "/morocco-tours-from-fes";
 const PAGE_URL = `${SITE_URL}${PAGE_PATH}`;
 const BRAND_NAME = "Vacations to Morocco";
-const HERO_IMAGE = "/picture/Morocco-tours-from-fes.webp";
+const HERO_IMAGE = "/picture/fes.webp";
 
 // Fes coordinates
 const GEO_LAT = 34.0608;
 const GEO_LNG = -4.9742;
 
 const seoTitle =
-  "Morocco Tours from Fes | Private Sahara Desert & Imperial Cities Circuits";
+  "Private Morocco Tours from Fes";
 const seoDescription =
-  "Book 100% private tours from Fes to the Merzouga Sahara Desert, Chefchaouen, and Marrakech. Custom 3 to 14-day itineraries with FEZ airport pickup and English-speaking drivers.";
+  "Private tours from Fes to the Merzouga desert, Chefchaouen and Marrakech. Trips of 3 to 14 days with airport pickup and an English-speaking driver.";
 
 const metadata: Metadata = {
   title: seoTitle,
@@ -176,11 +176,9 @@ export default async function ToursFromFesPage({ params }: LangParams) {
     duration: t.duration,
     price: t.price,
     currency: t.currency,
-    rating: 4.9,
-    reviews: 24,
   }));
 
-  const tourCount = tours.length > 0 ? tours.length : 8;
+  const tourCount = tours.length;
 
   return (
     <>

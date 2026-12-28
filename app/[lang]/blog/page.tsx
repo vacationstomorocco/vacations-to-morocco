@@ -9,10 +9,10 @@ import BlogArchiveJsonLd from "@/components/seo/BlogArchiveJsonLd";
 const SITE_URL = "https://vacationstomorocco.com";
 const PAGE_URL = `${SITE_URL}/blog`;
 const BRAND_NAME = "Vacations to Morocco";
-const HERO_IMAGE = "/picture/3-days-desert-tour-from-agadir-erg-chigaga.webp";
+const HERO_IMAGE = "/picture/erg-chigaga-dunes-morocco.webp";
 
 const metadata: Metadata = {
-  title: "Morocco Travel Blog & Guides | Vacations to Morocco",
+  title: "Morocco Travel Blog & Guides",
   description:
     "Easy Morocco travel tips, Sahara desert packing guides, city trip ideas, and real local advice from our team in Morocco.",
   alternates: {
@@ -167,7 +167,7 @@ export default async function BlogPage({ params }: LangParams) {
           z-index: 2;
           max-width: 720px;
           margin: 0 auto;
-          padding: 120px 24px 72px;
+          padding: 160px 24px 72px;
           text-align: center;
           color: #fff;
         }
@@ -372,7 +372,7 @@ export default async function BlogPage({ params }: LangParams) {
 
         @media (max-width: 600px) {
           .blog-hero-inner {
-            padding: 110px 20px 56px;
+            padding: 140px 20px 56px;
           }
           .blog-section {
             padding: 48px 16px 72px;
@@ -431,7 +431,7 @@ export default async function BlogPage({ params }: LangParams) {
                 >
                   <div className="blog-card-image">
                     <Image
-                      src={post.image || "/picture/Marrakech.webp"}
+                      src={post.image || "/picture/marrakech.webp"}
                       alt={post.title}
                       fill
                       sizes="(max-width: 600px) 100vw, 200px"

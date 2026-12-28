@@ -11,16 +11,16 @@ const SITE_URL = "https://vacationstomorocco.com";
 const PAGE_PATH = "/morocco-tours-from-agadir";
 const PAGE_URL = `${SITE_URL}${PAGE_PATH}`;
 const BRAND_NAME = "Vacations to Morocco";
-const HERO_IMAGE = "/picture/Morocco-tours-from-agadir.webp";
+const HERO_IMAGE = "/picture/agadir.webp";
 
 // Agadir coordinates
 const GEO_LAT = 30.4278;
 const GEO_LNG = -9.5981;
 
 const seoTitle =
-  "Morocco Tours from Agadir | Private Desert & Southern Circuits";
+  "Private Morocco Tours from Agadir";
 const seoDescription =
-  "Book 100% private tours from Agadir to the Sahara Desert, Marrakech, Taghazout, and the Anti-Atlas. Custom 4 to 14-day Morocco itineraries with AGA airport pickup and English-speaking drivers.";
+  "Private tours from Agadir to the Sahara desert, Marrakech and the Anti-Atlas. Trips with airport or hotel pickup and an English-speaking driver.";
 
 const metadata: Metadata = {
   title: seoTitle,
@@ -55,7 +55,7 @@ const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Morocco Tours from Agadir | Private Desert & Southern Circuits",
+    title: "Private Morocco Tours from Agadir",
     description: seoDescription,
     images: [HERO_IMAGE],
   },
@@ -176,11 +176,9 @@ export default async function ToursFromAgadirPage({ params }: LangParams) {
     duration: t.duration,
     price: t.price,
     currency: t.currency,
-    rating: 4.9,
-    reviews: 19,
   }));
 
-  const tourCount = tours.length > 0 ? tours.length : 6;
+  const tourCount = tours.length;
 
   return (
     <>

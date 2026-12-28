@@ -11,16 +11,16 @@ const SITE_URL = "https://vacationstomorocco.com";
 const PAGE_PATH = "/morocco-tours-from-tangier";
 const PAGE_URL = `${SITE_URL}${PAGE_PATH}`;
 const BRAND_NAME = "Vacations to Morocco";
-const HERO_IMAGE = "/picture/Morocco-tours-from-tangier.webp";
+const HERO_IMAGE = "/picture/tangier.webp";
 
 // Tangier coordinates
 const GEO_LAT = 35.7595;
 const GEO_LNG = -5.834;
 
 const seoTitle =
-  "Trips from Tangier | Private Sahara Desert & Morocco Circuits | Vacations to Morocco";
+  "Private Morocco Tours from Tangier";
 const seoDescription =
-  "Book private trips from Tangier to Chefchaouen, Fes, the Merzouga Sahara Desert, and Marrakech. Custom 3–14 day Morocco itineraries with TNG airport and ferry port pickup.";
+  "Private tours from Tangier to Chefchaouen, Fes, the Merzouga desert and Marrakech. Trips of 3 to 14 days with airport or ferry port pickup.";
 
 const metadata: Metadata = {
   title: seoTitle,
@@ -113,11 +113,9 @@ export default async function ToursFromTangierPage({ params }: LangParams) {
     duration: t.duration,
     price: t.price,
     currency: t.currency,
-    rating: 4.9,
-    reviews: 12,
   }));
 
-  const tourCount = tours.length > 0 ? tours.length : 8;
+  const tourCount = tours.length;
 
   return (
     <>

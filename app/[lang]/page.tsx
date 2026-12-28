@@ -2,14 +2,15 @@ import { type LangParams, getI18n, localizeMetadata, setLang, localizeJsonLd } f
 import type { Metadata } from "next";
 import Link from "@/components/LocaleLink";
 import Image from "next/image";
+import { preload } from "react-dom";
 
 // 👇 YOUR HERO PICTURE 👇
 const HERO_IMAGE = "/picture/morocco travels.jpeg";
 
 const metadata: Metadata = {
-  title: "Vacations to Morocco | Private Trips & Sahara Desert Holidays",
+  title: "Vacations to Morocco | Private Tours & Desert Trips",
   description:
-    "Plan your perfect Morocco vacation. Private Sahara desert trips, old imperial cities, Atlas Mountains, and custom itineraries from Marrakech, Fes, Tangier, Casablanca, and Agadir. Local team, clear prices.",
+    "Plan your Morocco vacation with a local team. Private Sahara desert trips, imperial cities and custom tours from Marrakech, Fes, Tangier and more.",
   alternates: { canonical: "https://vacationstomorocco.com/" },
   openGraph: {
     title: "Vacations to Morocco | Private Trips & Sahara Desert Holidays",
@@ -19,7 +20,7 @@ const metadata: Metadata = {
     siteName: "Vacations to Morocco",
     locale: "en_US",
     type: "website",
-    images: [{ url: HERO_IMAGE, width: 100, height: 30 }],
+    images: [{ url: HERO_IMAGE, width: 1200, height: 630 }],
   },
   twitter: {
     card: "summary_large_image",
@@ -176,6 +177,8 @@ export async function generateMetadata({ params }: LangParams): Promise<Metadata
 }
 
 export default async function HomePage({ params }: LangParams) {
+  // The big first photo: ask for it before the styles are read
+  preload(encodeURI(HERO_IMAGE), { as: "image", fetchPriority: "high" });
   await setLang(params);
   const { t, L } = getI18n();
   // Google JSON-LD Structured Data for FAQ
@@ -219,7 +222,7 @@ export default async function HomePage({ params }: LangParams) {
           font-weight: 700;
           letter-spacing: 0.14em;
           text-transform: uppercase;
-          color: #a87944;
+          color: #8a5a2b;
           margin-bottom: 10px;
         }
         .refresh-inline {
@@ -358,7 +361,7 @@ export default async function HomePage({ params }: LangParams) {
           font-weight: 400;
         }
         .refresh-intro h2 em {
-          color: #9A723D;
+          color: #855f2e;
           font-style: italic;
         }
         .refresh-intro-copy p {
@@ -435,7 +438,7 @@ export default async function HomePage({ params }: LangParams) {
           font-weight: 700;
           letter-spacing: 0.08em;
           text-transform: uppercase;
-          color: #9A723D;
+          color: #855f2e;
           margin-bottom: 8px;
         }
         .refresh-tour-details h3 {
@@ -455,7 +458,7 @@ export default async function HomePage({ params }: LangParams) {
         .refresh-tour-details div {
           font-size: 0.9rem;
           font-weight: 700;
-          color: #9A723D;
+          color: #855f2e;
           display: flex;
           align-items: center;
           gap: 6px;
@@ -578,7 +581,7 @@ export default async function HomePage({ params }: LangParams) {
           font-weight: 400;
         }
         .refresh-values h2 em {
-          color: #9A723D;
+          color: #855f2e;
           font-style: italic;
         }
         .refresh-value-grid {
@@ -595,7 +598,7 @@ export default async function HomePage({ params }: LangParams) {
         .refresh-value-grid span {
           font-size: 0.9rem;
           font-weight: 700;
-          color: #9A723D;
+          color: #855f2e;
           margin-bottom: 12px;
           display: inline-block;
         }
@@ -763,7 +766,7 @@ export default async function HomePage({ params }: LangParams) {
           font-weight: 400;
         }
         .refresh-faq-header h2 em {
-          color: #9A723D;
+          color: #855f2e;
           font-style: italic;
         }
         .refresh-faq-header p {
@@ -843,7 +846,7 @@ export default async function HomePage({ params }: LangParams) {
           font-weight: 400;
         }
         .refresh-cta h2 em {
-          color: #9A723D;
+          color: #855f2e;
           font-style: italic;
         }
         .refresh-cta p {
@@ -986,9 +989,9 @@ export default async function HomePage({ params }: LangParams) {
         <div className="refresh-wrap">
           <div style={{ width: "100%", marginBottom: 36 }}>
             <span className="refresh-kicker">{t("HANDCRAFTED PRIVATE ROUTES")}</span>
-            <h2 style={{ margin: "6px 0 10px", fontSize: "clamp(2.4rem, 4.5vw, 3.5rem)", fontWeight: 400 }}>{t("Best Morocco")}{" "}<em style={{ fontStyle: "italic", color: "#9A723D" }}>{t("Trips.")}</em>
+            <h2 style={{ margin: "6px 0 10px", fontSize: "clamp(2.4rem, 4.5vw, 3.5rem)", fontWeight: 400 }}>{t("Best Morocco")}{" "}<em style={{ fontStyle: "italic", color: "#855f2e" }}>{t("Trips.")}</em>
             </h2>
-            <p style={{ fontFamily: "Georgia, 'Times New Roman', serif", fontSize: "clamp(1.15rem, 2vw, 1.4rem)", fontStyle: "italic", color: "#9A723D", margin: "0 0 16px", lineHeight: 1.45 }}>{t("From short desert breaks to longer adventures, find a trip that feels right for you.")}</p>
+            <p style={{ fontFamily: "Georgia, 'Times New Roman', serif", fontSize: "clamp(1.15rem, 2vw, 1.4rem)", fontStyle: "italic", color: "#855f2e", margin: "0 0 16px", lineHeight: 1.45 }}>{t("From short desert breaks to longer adventures, find a trip that feels right for you.")}</p>
             <p style={{ fontSize: "1.02rem", lineHeight: 1.75, color: "#5a554e", margin: "0 0 20px", maxWidth: "100%" }}>{t("Whether you have three days for a quick Sahara desert getaway or two full weeks to explore old imperial cities, quiet mountain roads, and coastal Atlantic towns, our best Morocco trips are designed to show you the real character of the country. Travel in complete comfort with a dedicated private driver and modern vehicle, stay in handpicked boutique riads and desert camps, and enjoy flexible daily pacing that never feels rushed.")}</p>
             <div style={{ display: "flex", justifyContent: "flex-end" }}>
               <Link className="refresh-inline" href="/morocco-tours">{t("All Morocco trips")}{" "}<span>↗</span>
@@ -1025,9 +1028,9 @@ export default async function HomePage({ params }: LangParams) {
       <section className="refresh-places refresh-section refresh-wrap">
         <div style={{ width: "100%", marginBottom: 28 }}>
           <span className="refresh-kicker">{t("START WHERE YOU LAND")}</span>
-          <h2 style={{ margin: "6px 0 10px", fontSize: "clamp(2.4rem, 4.5vw, 3.5rem)", fontWeight: 400 }}>{t("Our Popular")}{" "}<em style={{ fontStyle: "italic", color: "#9A723D" }}>{t("Morocco Destinations.")}</em>
+          <h2 style={{ margin: "6px 0 10px", fontSize: "clamp(2.4rem, 4.5vw, 3.5rem)", fontWeight: 400 }}>{t("Our Popular")}{" "}<em style={{ fontStyle: "italic", color: "#855f2e" }}>{t("Morocco Destinations.")}</em>
           </h2>
-          <p style={{ fontFamily: "Georgia, 'Times New Roman', serif", fontSize: "clamp(1.15rem, 2vw, 1.4rem)", fontStyle: "italic", color: "#9A723D", margin: "0 0 16px", lineHeight: 1.45 }}>{t("Every corner has a different story. Where will yours begin?")}</p>
+          <p style={{ fontFamily: "Georgia, 'Times New Roman', serif", fontSize: "clamp(1.15rem, 2vw, 1.4rem)", fontStyle: "italic", color: "#855f2e", margin: "0 0 16px", lineHeight: 1.45 }}>{t("Every corner has a different story. Where will yours begin?")}</p>
           <p style={{ fontSize: "1.02rem", lineHeight: 1.75, color: "#5a554e", margin: 0, maxWidth: "100%" }}>{t("Explore our main city gateways—from the historic medinas and souks of Marrakech and Fes to coastal Casablanca, Tangier, and Agadir. Choose your starting point and let our local team put together a seamless private trip tailored to your rhythm.")}</p>
         </div>
 

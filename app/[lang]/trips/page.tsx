@@ -10,7 +10,7 @@ const PAGE_URL = `${SITE_URL}/trips`;
 const BRAND_NAME = "Vacations to Morocco";
 
 const metadata: Metadata = {
-  title: "Morocco Day Trips | Same-Day Private Excursions",
+  title: "Private Morocco Day Trips",
   description:
     "Book private one-day excursions in Morocco. Leave your hotel in the morning and return the same evening with a local private driver.",
   alternates: { canonical: PAGE_URL },

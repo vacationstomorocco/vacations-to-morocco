@@ -11,16 +11,16 @@ const SITE_URL = "https://vacationstomorocco.com";
 const PAGE_PATH = "/morocco-tours-from-marrakech";
 const PAGE_URL = `${SITE_URL}${PAGE_PATH}`;
 const BRAND_NAME = "Vacations to Morocco";
-const HERO_IMAGE = "/picture/Morocco-tours-from-marrakech.webp";
+const HERO_IMAGE = "/picture/marrakech.webp";
 
 // Marrakech coordinates
 const GEO_LAT = 31.6295;
 const GEO_LNG = -7.9811;
 
 const seoTitle =
-  "Trips from Marrakech | Private Sahara Desert & Morocco Circuits | Vacations to Morocco";
+  "Private Morocco Tours from Marrakech";
 const seoDescription =
-  "Book private trips from Marrakech to the Merzouga Sahara Desert, Fes, and Chefchaouen. Custom 3–14 day Morocco itineraries with RAK airport pickup and expert English-speaking drivers.";
+  "Private tours from Marrakech to Merzouga, Fes and Chefchaouen. Trips of 3 to 14 days with hotel or airport pickup and an English-speaking driver.";
 
 const metadata: Metadata = {
   title: seoTitle,
@@ -114,11 +114,9 @@ export default async function ToursFromMarrakechPage({ params }: LangParams) {
     duration: t.duration,
     price: t.price,
     currency: t.currency,
-    rating: 4.9,
-    reviews: 38,
   }));
 
-  const tourCount = tours.length > 0 ? tours.length : 13;
+  const tourCount = tours.length;
 
   return (
     <>

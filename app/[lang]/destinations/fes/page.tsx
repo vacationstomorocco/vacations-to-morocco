@@ -12,8 +12,8 @@ const HERO_IMAGE = "/picture/fes.webp";
 const GEO_LAT = 34.0608;
 const GEO_LNG = -4.9742;
 
-const seoTitle = "Visit Fes Morocco | Private Trips & Medina Guide | Vacations to Morocco";
-const seoDescription = "Explore Fes, Morocco's spiritual and cultural capital. Discover the ancient Fes el-Bali Medina, Chouara Tannery, Al-Qarawiyyin, and book private multi-day desert trips starting from Fes.";
+const seoTitle = "Visit Fes: Travel Guide & Tours";
+const seoDescription = "Discover Fes: the old Fes el-Bali medina, Chouara Tannery and Al-Qarawiyyin. Local travel tips and private desert trips starting from Fes.";
 
 const metadata: Metadata = {
   title: seoTitle,
@@ -52,7 +52,7 @@ export default async function FesDestinationPage({ params }: LangParams) {
   const lang = await setLang(params);
   const { t, L } = getI18n();
   const tours = await getToursByStartLocation("fes", lang);
-  const relatedTours = tours.map((tour) => ({ name: tour.title, url: `/tours/${tour.slug}`, description: tour.quickAnswer || tour.seoDescription, price: tour.tourPrice || 390, currency: tour.tourCurrency || "EUR" }));
+  const relatedTours = tours.map((tour) => ({ name: tour.title, url: `/tours/${tour.slug}`, description: tour.quickAnswer || tour.seoDescription }));
 
   return (
     <>
@@ -77,7 +77,7 @@ export default async function FesDestinationPage({ params }: LangParams) {
       <main style={{ backgroundColor: "#f8f7f3", minHeight: "100vh", paddingBottom: "80px" }}>
         
         {/* HERO */}
-        <section style={{ position: "relative", minHeight: "75vh", display: "flex", alignItems: "center", paddingTop: "80px" }}>
+        <section style={{ position: "relative", minHeight: "75vh", display: "flex", alignItems: "center", padding: "160px 0 56px" }}>
           <div style={{ position: "absolute", inset: 0, zIndex: 0 }}>
             <img src={HERO_IMAGE} alt={t("Fes")} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
           </div>

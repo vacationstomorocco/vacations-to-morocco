@@ -25,6 +25,7 @@ const TRANSLATED_ADDRESSES = Object.entries(PATHS).flatMap(([lang, paths]) =>
 
 const nextConfig: NextConfig = {
   trailingSlash: true,
+  poweredByHeader: false,
 
   // Translated addresses show the page kept in the English-named folder
   async rewrites() {

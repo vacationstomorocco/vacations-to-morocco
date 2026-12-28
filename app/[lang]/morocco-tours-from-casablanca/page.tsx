@@ -11,16 +11,16 @@ const SITE_URL = "https://vacationstomorocco.com";
 const PAGE_PATH = "/morocco-tours-from-casablanca";
 const PAGE_URL = `${SITE_URL}${PAGE_PATH}`;
 const BRAND_NAME = "Vacations to Morocco";
-const HERO_IMAGE = "/picture/Morocco-tours-from-casablanca.webp";
+const HERO_IMAGE = "/picture/casablanca.webp";
 
 // Casablanca coordinates
 const GEO_LAT = 33.5731;
 const GEO_LNG = -7.5898;
 
 const seoTitle =
-  "Morocco Tours from Casablanca | Private Desert & Imperial Cities Circuits";
+  "Private Morocco Tours from Casablanca";
 const seoDescription =
-  "Book 100% private tours from Casablanca to the Sahara Desert, Marrakech, Fes, and Chefchaouen. Custom 7 to 14-day itineraries with CMN airport pickup and English-speaking drivers.";
+  "Private tours from Casablanca to the Sahara desert, Marrakech, Fes and Chefchaouen. Trips of 7 to 14 days with airport pickup and a private driver.";
 
 const metadata: Metadata = {
   title: seoTitle,
@@ -182,11 +182,9 @@ export default async function ToursFromCasablancaPage({ params }: LangParams) {
     duration: t.duration,
     price: t.price,
     currency: t.currency,
-    rating: 4.9,
-    reviews: 32,
   }));
 
-  const tourCount = tours.length > 0 ? tours.length : 10;
+  const tourCount = tours.length;
 
   return (
     <>

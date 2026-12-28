@@ -73,7 +73,7 @@ export default function LanguageSwitcher({
       <button
         type="button"
         aria-haspopup="true"
-        aria-label={`${t("Language")}: ${LANG_NAMES[lang]}`}
+        aria-label={`${lang.toUpperCase()} – ${t("Language")}: ${LANG_NAMES[lang]}`}
         className="inline-flex cursor-pointer items-center gap-1.5 border-0 bg-transparent p-0 text-sm font-semibold text-inherit"
       >
         <svg fill="none" viewBox="0 0 24 24" strokeWidth={1.8} stroke="currentColor" className="h-5 w-5" aria-hidden="true">

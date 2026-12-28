@@ -24,6 +24,15 @@ export const metadata: Metadata = {
     locale: "en_US",
   },
 
+  // Small logo in browser tabs and Google results
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "48x48" },
+      { url: "/icon-192.png", type: "image/png", sizes: "192x192" },
+    ],
+    apple: "/apple-touch-icon.png",
+  },
+
   // 🟢 GOOGLE SEARCH CONSOLE VERIFICATION (UPDATED)
   verification: {
     google: "PtNlaZwNbux-4Eybp9ZZmXH9Dp6gDFTsLA2ibI6F8aA",
@@ -54,10 +63,6 @@ export default async function SiteLayout({
   return (
     <html lang={lang}>
       <head>
-        {/* 🟢 Performance Fix: Preconnect to Unsplash for faster Hero Image loading */}
-        <link rel="preconnect" href="https://images.unsplash.com" crossOrigin="anonymous" />
-        <link rel="dns-prefetch" href="https://images.unsplash.com" />
-
         {/* 🟢 Structured Data telling Google your Site Name */}
         <script
           type="application/ld+json"

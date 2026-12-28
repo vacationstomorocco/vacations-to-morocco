@@ -18,8 +18,6 @@ export interface RelatedTour {
   name: string;
   url: string;
   description?: string;
-  price?: number;
-  currency?: string;
 }
 
 export interface PlaceEntity {
@@ -325,18 +323,8 @@ export default function DestinationsJsonLd({
         return {
           "@type": "ListItem",
           position: index + 1,
-          item: {
-            "@type": "TouristTrip",
-            name: tour.name,
-            url: fullTourUrl,
-            description: tour.description,
-            offers: {
-              "@type": "Offer",
-              price: tour.price || 390,
-              priceCurrency: tour.currency || "EUR",
-              availability: "https://schema.org/InStock",
-            },
-          },
+          name: tour.name,
+          url: fullTourUrl,
         };
       }),
     });

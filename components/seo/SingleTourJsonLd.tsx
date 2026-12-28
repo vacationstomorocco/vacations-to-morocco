@@ -40,7 +40,8 @@ export default function SingleTourJsonLd({
     t("Private guided trip in Morocco: {0}", tour.title)
   );
 
-  const price = tour.tourPrice && Number(tour.tourPrice) > 0 ? Number(tour.tourPrice) : 390;
+  // Only a real WordPress price is announced, never an estimate
+  const price = Number(tour.tourPrice) || 0;
   const currency = tour.tourCurrency || "EUR";
 
   // 3. Day-by-Day Itinerary
@@ -52,7 +53,8 @@ export default function SingleTourJsonLd({
           : safeText(day?.paragraphs || "");
 
         return {
-          "@type": "TouristTrip",
+          "@type": "ListItem",
+          position: idx + 1,
           name: dayTitle,
           description: dayDesc || dayTitle,
         };
@@ -65,56 +67,38 @@ export default function SingleTourJsonLd({
     : [];
 
   const graph: Record<string, unknown>[] = [
-    // Organization Provider
+    // The trip. Google accepts "Product" only with a price (or real reviews).
     {
-      "@type": ["TravelAgency", "LocalBusiness"],
-      "@id": `${cleanSiteUrl}/#organization`,
-      name: BRAND_NAME,
-      url: cleanSiteUrl,
-      logo: `${cleanSiteUrl}/picture/vacations-to-morocco.png`,
-      telephone: "+212668422869",
-      email: "vacationstomorocco@gmail.com",
-      priceRange: "$$",
-      address: {
-        "@type": "PostalAddress",
-        addressLocality: "Marrakech",
-        addressCountry: "MA",
-      },
-    },
-
-    // Single Tour (Product + TouristTrip for Rich Stars & Price Badges in Google)
-    {
-      "@type": ["Product", "TouristTrip"],
+      "@type": price > 0 ? ["Product", "TouristTrip"] : "TouristTrip",
       "@id": `${tourUrl}/#tour`,
       url: tourUrl,
       name: tour.title,
       description: description,
       image: images,
-      category: t("Private Guided Morocco Trips"),
       touristType: t("International Travelers"),
-      itinerary: tour.duration || t("Multi-Day Trip"),
       provider: {
         "@id": `${cleanSiteUrl}/#organization`,
       },
-      offers: {
-        "@type": "Offer",
-        url: tourUrl,
-        price: price,
-        priceCurrency: currency,
-        availability: "https://schema.org/InStock",
-        priceValidUntil: new Date(new Date().getFullYear() + 1, 11, 31).toISOString().split("T")[0],
-        seller: {
-          "@id": `${cleanSiteUrl}/#organization`,
-        },
-      },
-      aggregateRating: {
-        "@type": "AggregateRating",
-        ratingValue: 4.9,
-        reviewCount: 38,
-        bestRating: 5,
-        worstRating: 1,
-      },
-      ...(itineraryList.length > 0 ? { hasPart: itineraryList } : {}),
+      ...(price > 0
+        ? {
+            offers: {
+              "@type": "Offer",
+              url: tourUrl,
+              price: price,
+              priceCurrency: currency,
+              availability: "https://schema.org/InStock",
+            },
+          }
+        : {}),
+      ...(itineraryList.length > 0
+        ? {
+            itinerary: {
+              "@type": "ItemList",
+              numberOfItems: itineraryList.length,
+              itemListElement: itineraryList,
+            },
+          }
+        : {}),
     },
 
     // WebPage Document with Voice / AI Search optimization
@@ -154,7 +138,7 @@ export default function SingleTourJsonLd({
           "@type": "ListItem",
           position: 2,
           name: t("Trips"),
-          item: `${cleanSiteUrl}/tours`,
+          item: `${cleanSiteUrl}/morocco-tours`,
         },
         {
           "@type": "ListItem",

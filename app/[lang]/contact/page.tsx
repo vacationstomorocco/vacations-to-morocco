@@ -15,7 +15,7 @@ const MAP_EMBED =
   "https://www.google.com/maps?q=Marrakech,+Morocco&output=embed";
 
 const metadata: Metadata = {
-  title: "Contact Us | Plan a Custom Morocco Trip | Vacations to Morocco",
+  title: "Contact Us: Plan Your Morocco Trip",
   description:
     "Contact Vacations to Morocco to plan a private trip. WhatsApp or email our local team — we reply within 24 hours.",
   alternates: { canonical: PAGE_URL },
@@ -23,6 +23,7 @@ const metadata: Metadata = {
     title: "Contact Us | Vacations to Morocco",
     description: "Plan your private Morocco trip with our local team.",
     url: PAGE_URL,
+    images: [{ url: "/picture/all-morocco-tours.webp", width: 1224, height: 816 }],
     siteName: BRAND_NAME,
     locale: "en_US",
     type: "website",

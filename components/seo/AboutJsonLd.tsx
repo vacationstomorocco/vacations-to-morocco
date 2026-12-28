@@ -27,7 +27,7 @@ export default function AboutJsonLd() {
         "url": SITE_URL,
         "logo": {
           "@type": "ImageObject",
-          "url": `${SITE_URL}/picture/vacations-to-morocco.png`,
+          "url": `${SITE_URL}/picture/vacations-to-morocco-logo.png`,
         },
         "image": `${SITE_URL}/picture/all-morocco-tours.webp`,
         "description":

@@ -9,13 +9,13 @@ import DestinationsJsonLd from "@/components/seo/DestinationsJsonLd";
 const SITE_URL = "https://vacationstomorocco.com";
 const PAGE_URL = `${SITE_URL}/destinations/agadir`;
 const BRAND_NAME = "Vacations to Morocco";
-const HERO_IMAGE = "/picture/tafraoute-anti-atlas.webp";
+const HERO_IMAGE = "/picture/agadir.webp";
 
 const GEO_LAT = 30.4278;
 const GEO_LNG = -9.5981;
 
-const seoTitle = "Visit Agadir Morocco | Private Trips & Travel Guide | Vacations to Morocco";
-const seoDescription = "Explore Agadir, Morocco's top Atlantic beach city. Discover Taghazout surf breaks, Paradise Valley pools, and book private multi-day trips from Agadir with Vacations to Morocco.";
+const seoTitle = "Visit Agadir: Travel Guide & Tours";
+const seoDescription = "Discover Agadir, Morocco's top Atlantic beach city: Taghazout surf, Paradise Valley pools and the marina. Local tips and private trips.";
 
 const metadata: Metadata = {
   title: seoTitle,
@@ -53,7 +53,7 @@ export default async function AgadirDestinationPage({ params }: LangParams) {
   const lang = await setLang(params);
   const { t, L } = getI18n();
   const tours = await getToursByStartLocation("agadir", lang);
-  const relatedTours = tours.map((tour) => ({ name: tour.title, url: `/tours/${tour.slug}`, description: tour.quickAnswer || tour.seoDescription, price: tour.tourPrice || 390, currency: tour.tourCurrency || "EUR" }));
+  const relatedTours = tours.map((tour) => ({ name: tour.title, url: `/tours/${tour.slug}`, description: tour.quickAnswer || tour.seoDescription }));
 
   return (
     <>
@@ -78,7 +78,7 @@ export default async function AgadirDestinationPage({ params }: LangParams) {
       <main style={{ backgroundColor: "#f8f7f3", minHeight: "100vh", paddingBottom: "80px" }}>
         
         {/* HERO */}
-        <section style={{ position: "relative", minHeight: "75vh", display: "flex", alignItems: "center", paddingTop: "80px" }}>
+        <section style={{ position: "relative", minHeight: "75vh", display: "flex", alignItems: "center", padding: "160px 0 56px" }}>
           <div style={{ position: "absolute", inset: 0, zIndex: 0 }}>
             <img src={HERO_IMAGE} alt={t("Agadir")} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
           </div>

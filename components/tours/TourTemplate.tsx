@@ -197,63 +197,6 @@ export default function TourTemplate({ tour, siteUrl }: Props) {
 
   const tourDescription = stripHtml((tour.overviewParagraphs || []).join(" ")).slice(0, 300);
 
-  const tourJsonLd = {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "TouristTrip",
-        "@id": `${tourUrl}#trip`,
-        name: tour.title,
-        ...(tourDescription ? { description: tourDescription } : {}),
-        url: tourUrl,
-        image: Array.from(new Set(galleryImages.slice(0, 5))).map(absoluteImage),
-        touristType: "Private trip",
-        inLanguage: tour.language,
-        provider: {
-          "@type": "TravelAgency",
-          name: BRAND_NAME,
-          url: baseUrl,
-          telephone: `+${WHATSAPP_NUMBER}`,
-        },
-        ...(tourPrice > 0 && tour.tourCurrency
-          ? {
-              offers: {
-                "@type": "Offer",
-                price: tourPrice,
-                priceCurrency: tour.tourCurrency,
-                availability: "https://schema.org/InStock",
-                url: tourUrl,
-              },
-            }
-          : {}),
-        ...(tour.itinerary && tour.itinerary.length > 0
-          ? {
-              itinerary: {
-                "@type": "ItemList",
-                itemListElement: tour.itinerary.map((d, i) => ({
-                  "@type": "ListItem",
-                  position: i + 1,
-                  name: stripHtml(d.title || t("Day {0}", i + 1)),
-                })),
-              },
-            }
-          : {}),
-      },
-      {
-        "@type": "BreadcrumbList",
-        itemListElement: [
-          { "@type": "ListItem", position: 1, name: "Home", item: baseUrl + prefixPath("/", tour.language) },
-          {
-            "@type": "ListItem",
-            position: 2,
-            name: "Morocco Tours",
-            item: baseUrl + prefixPath("/morocco-tours", tour.language),
-          },
-          { "@type": "ListItem", position: 3, name: tour.title, item: tourUrl },
-        ],
-      },
-    ],
-  };
   // =============================================================
 
   // 1. Parse Tour Highlights from ACF or Tour object
@@ -419,14 +362,6 @@ export default function TourTemplate({ tour, siteUrl }: Props) {
 
   return (
     <div style={{ background: "#fcfaf8", minHeight: "100vh" }}>
-      {/* Structured data for Google (not visible on the page) */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(L(tourJsonLd)).replace(/</g, "\\u003c"),
-        }}
-      />
-
       <style
         dangerouslySetInnerHTML={{
           __html: `

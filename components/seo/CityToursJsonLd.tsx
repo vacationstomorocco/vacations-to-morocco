@@ -9,10 +9,6 @@ export interface TourItem {
   image: string;
   category?: string;
   duration?: string;
-  price?: number;
-  currency?: string;
-  rating?: number;
-  reviews?: number;
 }
 
 export interface FAQItem {
@@ -34,8 +30,6 @@ export interface CityToursJsonLdProps {
   faqs?: FAQItem[];
   aboutPlaces?: PlaceEntity[];
   mentionPlaces?: PlaceEntity[];
-  datePublished?: string;
-  dateModified?: string;
 }
 
 // Built-in Knowledge Graph entities for Moroccan Gateway Cities
@@ -62,8 +56,6 @@ export default function CityToursJsonLd({
   faqs = [],
   aboutPlaces = [],
   mentionPlaces = [],
-  datePublished = "2025-01-01",
-  dateModified = "2025-01-15",
 }: CityToursJsonLdProps) {
   const { t } = getI18n();
   const SITE_URL = "https://vacationstomorocco.com";
@@ -90,28 +82,6 @@ export default function CityToursJsonLd({
   ];
 
   const graph: Record<string, unknown>[] = [
-    // 1. Organization Schema
-    {
-      "@type": ["TravelAgency", "LocalBusiness"],
-      "@id": `${SITE_URL}/#organization`,
-      name: BRAND_NAME,
-      url: SITE_URL,
-      logo: `${SITE_URL}/picture/vacations-to-morocco.png`,
-      telephone: "+212668422869",
-      email: "vacationstomorocco@gmail.com",
-      address: {
-        "@type": "PostalAddress",
-        addressLocality: "Marrakech",
-        addressRegion: t("Marrakech-Safi"),
-        postalCode: "40000",
-        addressCountry: "MA",
-      },
-      areaServed: {
-        "@type": "Country",
-        name: t("Morocco"),
-      },
-    },
-
     // 2. Collection Page / WebPage
     {
       "@type": "CollectionPage",
@@ -120,8 +90,6 @@ export default function CityToursJsonLd({
       name: seoTitle,
       description: seoDescription,
       inLanguage: "en-US",
-      datePublished,
-      dateModified,
       isPartOf: {
         "@type": "WebSite",
         "@id": `${SITE_URL}/#website`,
@@ -155,44 +123,12 @@ export default function CityToursJsonLd({
         numberOfItems: tours.length,
         itemListElement: tours.map((tour, index) => {
           const tourUrl = `${SITE_URL}/tours/${tour.slug.toLowerCase()}`;
-          const tourPrice = tour.price && tour.price > 0 ? tour.price : 390;
 
           return {
             "@type": "ListItem",
             position: index + 1,
             url: tourUrl,
-            item: {
-              "@type": ["Product", "TouristTrip"],
-              "@id": `${tourUrl}/#trip`,
-              name: tour.title,
-              description: tour.description,
-              image: tour.image.startsWith("http")
-                ? tour.image
-                : `${SITE_URL}${tour.image}`,
-              touristType: tour.category || "Private Trip",
-              itinerary: tour.duration || "Multi-Day Trip",
-              offers: {
-                "@type": "Offer",
-                url: tourUrl,
-                priceCurrency: tour.currency || "EUR",
-                price: tourPrice,
-                availability: "https://schema.org/InStock",
-                seller: {
-                  "@id": `${SITE_URL}/#organization`,
-                },
-              },
-              ...(tour.rating && tour.reviews
-                ? {
-                    aggregateRating: {
-                      "@type": "AggregateRating",
-                      ratingValue: tour.rating,
-                      reviewCount: tour.reviews,
-                      bestRating: 5,
-                      worstRating: 1,
-                    },
-                  }
-                : {}),
-            },
+            name: tour.title,
           };
         }),
       },
@@ -213,7 +149,7 @@ export default function CityToursJsonLd({
           "@type": "ListItem",
           position: 2,
           name: t("Morocco Trips Packages"),
-          item: `${SITE_URL}/Morocco-tours-packages`,
+          item: `${SITE_URL}/morocco-tours`,
         },
         {
           "@type": "ListItem",

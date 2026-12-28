@@ -4,7 +4,7 @@ import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import TourTemplate from "@/components/tours/TourTemplate";
 import DayTripJsonLd from "@/components/seo/DayTripJsonLd";
-import { getAlternates, getDayTripBySlug, getDayTripSlugs, getTourSlugs } from "@/lib/wordpress";
+import { getAlternates, getDayTripBySlug, getDayTripSlugs } from "@/lib/wordpress";
 
 const SITE_URL = (
   process.env.NEXT_PUBLIC_SITE_URL ?? "https://vacationstomorocco.com"
@@ -29,12 +29,7 @@ export async function generateStaticParams({
 }): Promise<{ slug: string }[]> {
   if (!isLang(lang)) return [];
   try {
-    let slugs = await getDayTripSlugs(lang);
-
-    // Fallback if empty during build
-    if (lang === "en" && (!slugs || slugs.length === 0)) {
-      slugs = await getTourSlugs();
-    }
+    const slugs = await getDayTripSlugs(lang);
 
     if (Array.isArray(slugs) && slugs.length > 0) {
       return slugs.map((slug) => ({
@@ -45,7 +40,7 @@ export async function generateStaticParams({
     console.error("Failed to generate static params for day trips:", error);
   }
 
-  return lang === "en" ? [{ slug: "day-trip" }] : [];
+  return [];
 }
 
 // 2. Dynamic SEO Metadata
@@ -74,7 +69,7 @@ export async function generateMetadata({ params }: LangSlugParams): Promise<Meta
 
     return {
       metadataBase: new URL(SITE_URL),
-      title: seoTitle,
+      title: { absolute: seoTitle },
       description: seoDescription,
       alternates: {
         canonical: canonicalUrl,
@@ -98,7 +93,7 @@ export async function generateMetadata({ params }: LangSlugParams): Promise<Meta
     };
   } catch (error) {
     return {
-      title: "Morocco Day Trip | Vacations to Morocco",
+      title: "Morocco Day Trip",
     };
   }
 }

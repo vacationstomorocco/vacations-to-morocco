@@ -7,13 +7,13 @@ import DestinationsJsonLd from "@/components/seo/DestinationsJsonLd";
 const SITE_URL = "https://vacationstomorocco.com";
 const PAGE_URL = `${SITE_URL}/destinations/tangier`;
 const BRAND_NAME = "Vacations to Morocco";
-const HERO_IMAGE = "/picture/Tangier.webp";
+const HERO_IMAGE = "/picture/tangier.webp";
 
 const GEO_LAT = 35.7833;
 const GEO_LNG = -5.8117;
 
-const seoTitle = "Visit Tangier Morocco | Private Trips & Travel Guide | Vacations to Morocco";
-const seoDescription = "Discover Tangier, Morocco's northern gateway where the Atlantic meets the Mediterranean. Explore the Kasbah, Cape Spartel, Caves of Hercules, and book private multi-day trips.";
+const seoTitle = "Visit Tangier: Travel Guide & Tours";
+const seoDescription = "Discover Tangier, where the Atlantic meets the Mediterranean: the Kasbah, Cape Spartel and the Caves of Hercules. Local tips and private trips.";
 
 const metadata: Metadata = {
   title: seoTitle,
@@ -52,7 +52,7 @@ export default async function TangierDestinationPage({ params }: LangParams) {
   const lang = await setLang(params);
   const { t, L } = getI18n();
   const tours = await getToursByStartLocation("tangier", lang);
-  const relatedTours = tours.map((tour) => ({ name: tour.title, url: `/tours/${tour.slug}`, description: tour.quickAnswer || tour.seoDescription, price: tour.tourPrice || 390, currency: tour.tourCurrency || "EUR" }));
+  const relatedTours = tours.map((tour) => ({ name: tour.title, url: `/tours/${tour.slug}`, description: tour.quickAnswer || tour.seoDescription }));
 
   return (
     <>
@@ -77,7 +77,7 @@ export default async function TangierDestinationPage({ params }: LangParams) {
       <main style={{ backgroundColor: "#f8f7f3", minHeight: "100vh", paddingBottom: "80px" }}>
         
         {/* HERO */}
-        <section style={{ position: "relative", minHeight: "75vh", display: "flex", alignItems: "center", paddingTop: "80px" }}>
+        <section style={{ position: "relative", minHeight: "75vh", display: "flex", alignItems: "center", padding: "160px 0 56px" }}>
           <div style={{ position: "absolute", inset: 0, zIndex: 0 }}>
             <img src={HERO_IMAGE} alt={t("Tangier")} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
           </div>

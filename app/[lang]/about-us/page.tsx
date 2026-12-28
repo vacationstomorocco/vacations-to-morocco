@@ -11,9 +11,9 @@ const DISPLAY_PHONE = "+212 668 422 869";
 const EMAIL_ADDRESS = "vacationstomorocco@gmail.com";
 
 const metadata: Metadata = {
-  title: "About Us | Vacations to Morocco – Local Team & Private Trips",
+  title: "About Us: Your Local Morocco Team",
   description:
-    "Meet Vacations to Morocco. We are a local travel team that plans private Sahara desert trips, city tours, and custom Morocco holidays with trusted drivers and guides.",
+    "Meet our local team in Morocco. We plan private Sahara desert trips, city tours and custom holidays with trusted drivers and guides.",
   alternates: {
     canonical: PAGE_URL,
   },

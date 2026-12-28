@@ -7,13 +7,13 @@ import DestinationsJsonLd from "@/components/seo/DestinationsJsonLd";
 const SITE_URL = "https://vacationstomorocco.com";
 const PAGE_URL = `${SITE_URL}/destinations/casablanca`;
 const BRAND_NAME = "Vacations to Morocco";
-const HERO_IMAGE = "/picture/Casablanca.webp";
+const HERO_IMAGE = "/picture/casablanca.webp";
 
 const GEO_LAT = 33.5731;
 const GEO_LNG = -7.5898;
 
-const seoTitle = "Visit Casablanca Morocco | Private Trips & Travel Guide | Vacations to Morocco";
-const seoDescription = "Discover Casablanca, Morocco's Atlantic metropolis. Explore the Hassan II Mosque, Corniche, Art Deco architecture and book private multi-day trips from Casablanca with Vacations to Morocco.";
+const seoTitle = "Visit Casablanca: Travel Guide & Tours";
+const seoDescription = "Discover Casablanca: the Hassan II Mosque, the Corniche and Art Deco streets. Local travel tips and private trips across Morocco from Casablanca.";
 
 const metadata: Metadata = {
   title: seoTitle,
@@ -51,7 +51,7 @@ export default async function CasablancaDestinationPage({ params }: LangParams) 
   const lang = await setLang(params);
   const { t, L } = getI18n();
   const tours = await getToursByStartLocation("casablanca", lang);
-  const relatedTours = tours.map((tour) => ({ name: tour.title, url: `/tours/${tour.slug}`, description: tour.quickAnswer || tour.seoDescription, price: tour.tourPrice || 390, currency: tour.tourCurrency || "EUR" }));
+  const relatedTours = tours.map((tour) => ({ name: tour.title, url: `/tours/${tour.slug}`, description: tour.quickAnswer || tour.seoDescription }));
 
   return (
     <>
@@ -76,7 +76,7 @@ export default async function CasablancaDestinationPage({ params }: LangParams) 
       <main style={{ backgroundColor: "#f8f7f3", minHeight: "100vh", paddingBottom: "80px" }}>
         
         {/* HERO */}
-        <section style={{ position: "relative", minHeight: "75vh", display: "flex", alignItems: "center", paddingTop: "80px" }}>
+        <section style={{ position: "relative", minHeight: "75vh", display: "flex", alignItems: "center", padding: "160px 0 56px" }}>
           <div style={{ position: "absolute", inset: 0, zIndex: 0 }}>
             <img src={HERO_IMAGE} alt={t("Casablanca")} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
           </div>
