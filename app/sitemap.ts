@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { isDayTrip } from "@/lib/wordpress";
 import { type Lang, DEFAULT_LANG, LANGS, isLang, prefixPath } from "@/lib/i18n/config";
 
 // 🟢 Refresh the sitemap every 5 minutes so new WP tours/blogs appear automatically
@@ -43,6 +44,7 @@ type WpItem = {
   slug: string;
   lastModified?: Date;
   language: Lang;
+  dayTrip: boolean;
   /** Slug of the English original (the item's own slug when it is English) */
   original: string;
 };
@@ -58,7 +60,7 @@ async function fetchItems(endpoints: string[]): Promise<WpItem[]> {
     for (let page = 1; page <= 10; page++) {
       try {
         const res = await fetch(
-          `${WP_API_URL}/${endpoint}?per_page=100&page=${page}&_fields=slug,modified_gmt,acf.language,acf.english_slug`,
+          `${WP_API_URL}/${endpoint}?per_page=100&page=${page}&_fields=slug,title,modified_gmt,acf.language,acf.english_slug,acf.duration`,
           { next: { revalidate: 300 } }
         );
         if (!res.ok) break;
@@ -76,6 +78,11 @@ async function fetchItems(endpoints: string[]): Promise<WpItem[]> {
           const code = [t?.acf?.language].flat()[0];
           items.push({
             slug,
+            dayTrip: isDayTrip({
+              slug,
+              title: t?.title?.rendered || "",
+              duration: String(t?.acf?.duration || ""),
+            }),
             language: isLang(code) ? code : DEFAULT_LANG,
             original: String(t?.acf?.english_slug || "").trim() || slug,
             lastModified:
@@ -96,8 +103,8 @@ async function fetchItems(endpoints: string[]): Promise<WpItem[]> {
 
 // 🟢 Tours: ONLY tour endpoints (the old code fell back to /posts, which put
 //    blog posts under /tours/ and created broken URLs in the sitemap)
-const fetchTours = () => fetchItems(["tours", "tour"]);
-const fetchDayTrips = () => fetchItems(["day-trips", "day-trip"]);
+const fetchTours = () => fetchItems(["tours"]);
+const fetchDayTrips = () => fetchItems(["trips"]);
 const fetchBlogPosts = () => fetchItems(["posts"]);
 
 function getSiteUrl(): string {
@@ -171,14 +178,20 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     fetchBlogPosts(),
   ]);
 
-  const tours = getItemsFromResult(toursResult, "tours");
-  const dayTrips = getItemsFromResult(dayTripsResult, "day trips");
+  const allTours = [
+    ...getItemsFromResult(toursResult, "tours"),
+    ...getItemsFromResult(dayTripsResult, "day trips"),
+  ];
+  // A day trip can be saved under Tours or under Trips in WordPress
+  const tours = allTours.filter((i) => !i.dayTrip);
+  const dayTrips = allTours.filter((i) => i.dayTrip);
   const blogPosts = getItemsFromResult(blogResult, "blog posts");
 
   // WordPress is down: keep the last good sitemap instead of dropping its URLs
   if (
-    (tours.length === 0 || blogPosts.length === 0) &&
-    process.env.NEXT_PHASE !== "phase-production-build"
+    tours.length === 0 ||
+    dayTrips.length === 0 ||
+    blogPosts.length === 0
   ) {
     throw new Error("[Sitemap] WordPress returned no tours or posts");
   }

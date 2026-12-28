@@ -139,7 +139,7 @@ const DEFAULT_HEADERS = {
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
 };
 
-const LIST_MAX_AGE_MS = 60_000;
+const LIST_MAX_AGE_MS = 5 * 60_000;
 
 /**
  * Keeps a WordPress list (every language together) in memory for a minute.
@@ -157,7 +157,8 @@ function keepFresh<T>(name: string, load: () => Promise<T[]>): () => Promise<T[]
     if (fresh.length > 0) {
       list = fresh;
       loadedAt = Date.now();
-    } else if (list.length === 0 && process.env.NEXT_PHASE !== "phase-production-build") {
+    } else if (list.length === 0) {
+      // Also stops a build, so that a website without tours never goes online
       throw new Error(`WordPress returned no ${name}`);
     }
     return list;
@@ -310,6 +311,7 @@ async function resolveSingleImage(img: any): Promise<string | null> {
   return null;
 }
 
+/** Throws when WordPress does not answer: callers must not take that for "no items". */
 async function fetchFromEndpoint(endpoint: string, queryStr: string = "") {
   const qStr = queryStr
     ? queryStr.startsWith("?")
@@ -318,31 +320,27 @@ async function fetchFromEndpoint(endpoint: string, queryStr: string = "") {
     : "";
   const url = `${WP_API_URL}/${endpoint}${qStr}`;
 
-  try {
-    const res = await fetch(url, { headers: DEFAULT_HEADERS });
-    if (!res.ok) return [];
-    const data = await res.json();
-    if (!Array.isArray(data)) return [];
+  const res = await fetch(url, { headers: DEFAULT_HEADERS });
+  if (!res.ok) throw new Error(`WordPress answered ${res.status} for ${endpoint}`);
+  const data = await res.json();
+  if (!Array.isArray(data)) throw new Error(`WordPress sent no list for ${endpoint}`);
 
-    // WordPress sends at most 100 items at a time: collect the other pages too
-    const pages = Number(res.headers.get("x-wp-totalpages")) || 1;
-    if (pages > 1 && !/[?&]page=/.test(url)) {
-      const rest = await Promise.all(
-        Array.from({ length: pages - 1 }, (_, i) =>
-          fetchFromEndpoint(endpoint, `${qStr}&page=${i + 2}`)
-        )
-      );
-      return data.concat(...rest);
-    }
-    return data;
-  } catch {
-    return [];
+  // WordPress sends at most 100 items at a time: collect the other pages too
+  const pages = Number(res.headers.get("x-wp-totalpages")) || 1;
+  if (pages > 1 && !/[?&]page=/.test(url)) {
+    const rest = await Promise.all(
+      Array.from({ length: pages - 1 }, (_, i) =>
+        fetchFromEndpoint(endpoint, `${qStr}&page=${i + 2}`)
+      )
+    );
+    return data.concat(...rest);
   }
+  return data;
 }
 
 async function fetchToursFromWP(queryStr: string = "") {
   // Only tour/trip post types (ACF). Blog posts are loaded by getAllPosts().
-  const endpoints = ["tours", "tour", "trips", "trip"];
+  const endpoints = ["tours", "trips"];
   const results = await Promise.all(
     endpoints.map((ep) => fetchFromEndpoint(ep, queryStr))
   );
@@ -374,7 +372,9 @@ function cleanSlugString(rawSlug?: string): string {
   return clean;
 }
 
-export function isDayTrip(tour: ExtendedTourData): boolean {
+export function isDayTrip(
+  tour: Pick<ExtendedTourData, "duration" | "title" | "slug">
+): boolean {
   if (!tour) return false;
   const dur = (tour.duration || "").toLowerCase().trim();
   const title = (tour.title || "").toLowerCase().trim();
@@ -679,7 +679,9 @@ async function loadTours(): Promise<ExtendedTourData[]> {
 
 export async function getAllTourSlugs(lang: Lang = DEFAULT_LANG): Promise<string[]> {
   try {
-    const all = (await getAllTours(lang)).filter((t) => t.language === lang);
+    const all = (await getAllTours(lang)).filter(
+      (t) => t.language === lang && !isDayTrip(t)
+    );
     const slugs = all.map((t) => cleanSlugString(t.slug)).filter(Boolean);
     return Array.from(new Set(slugs));
   } catch {

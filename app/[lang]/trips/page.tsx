@@ -104,6 +104,7 @@ const faqs = [
 const cities = [
   { name: "Marrakech", slug: "marrakech", emoji: "🕌" },
   { name: "Fes", slug: "fes", emoji: "🏛️" },
+  { name: "Casablanca", slug: "casablanca", emoji: "🌊" },
   { name: "Agadir", slug: "agadir", emoji: "🏖️" },
   { name: "Tangier", slug: "tangier", emoji: "⚓" },
 ];

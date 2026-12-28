@@ -1,10 +1,10 @@
 import { type LangSlugParams, getI18n, setLang } from "@/lib/i18n/server";
 import { OG_LOCALES, isLang, prefixPath } from "@/lib/i18n/config";
 import { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import TourTemplate from "@/components/tours/TourTemplate";
 import SingleTourJsonLd from "@/components/seo/SingleTourJsonLd";
-import { getAlternates, getTourBySlug, getAllTourSlugs } from "@/lib/wordpress";
+import { getAlternates, getTourBySlug, getAllTourSlugs, isDayTrip } from "@/lib/wordpress";
 
 // 🟢 Allow dynamic rendering fallback if a slug isn't pre-built
 export const dynamicParams = true;
@@ -135,6 +135,9 @@ export default async function DynamicTourPage({ params }: LangSlugParams) {
   }
 
   if (!tour || !tour.title) notFound();
+
+  // Day trips have one address only: /trips/...
+  if (isDayTrip(tour)) permanentRedirect(prefixPath(`/trips/${tour.slug}`, lang));
 
   return (
     <>
