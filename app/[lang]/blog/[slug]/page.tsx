@@ -13,8 +13,8 @@ import {
 } from "@/lib/wordpress";
 import BlogPostJsonLd from "@/components/seo/BlogPostJsonLd";
 
-// Force all blog pages to be pre-built (fixes 404 on static export)
-export const dynamicParams = false;
+// Posts added to WordPress after the last build open too
+export const dynamicParams = true;
 
 const SITE_URL = (
   process.env.NEXT_PUBLIC_SITE_URL ?? "https://vacationstomorocco.com"

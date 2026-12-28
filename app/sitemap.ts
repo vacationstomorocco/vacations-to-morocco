@@ -1,8 +1,8 @@
 import type { MetadataRoute } from "next";
 import { type Lang, DEFAULT_LANG, LANGS, isLang, prefixPath } from "@/lib/i18n/config";
 
-// 🟢 Revalidate sitemap every hour so new WP tours/blogs appear automatically
-export const revalidate = 3600;
+// 🟢 Refresh the sitemap every 5 minutes so new WP tours/blogs appear automatically
+export const revalidate = 300;
 
 const FALLBACK_SITE_URL = "https://vacationstomorocco.com";
 const WP_API_URL = (
@@ -59,7 +59,7 @@ async function fetchItems(endpoints: string[]): Promise<WpItem[]> {
       try {
         const res = await fetch(
           `${WP_API_URL}/${endpoint}?per_page=100&page=${page}&_fields=slug,modified_gmt,acf.language,acf.english_slug`,
-          { next: { revalidate: 3600 } }
+          { next: { revalidate: 300 } }
         );
         if (!res.ok) break;
 
@@ -174,6 +174,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const tours = getItemsFromResult(toursResult, "tours");
   const dayTrips = getItemsFromResult(dayTripsResult, "day trips");
   const blogPosts = getItemsFromResult(blogResult, "blog posts");
+
+  // WordPress is down: keep the last good sitemap instead of dropping its URLs
+  if (
+    (tours.length === 0 || blogPosts.length === 0) &&
+    process.env.NEXT_PHASE !== "phase-production-build"
+  ) {
+    throw new Error("[Sitemap] WordPress returned no tours or posts");
+  }
 
   // NOTE: Google ignores <priority> and <changefreq>, and only trusts <lastmod>
   // if it is accurate. So static pages get no lastModified (instead of "now"),

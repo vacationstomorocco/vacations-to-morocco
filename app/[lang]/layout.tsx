@@ -5,6 +5,9 @@ import "../globals.css";
 
 export { metadata };
 
+// Pages pick up new and changed WordPress tours and posts every 5 minutes
+export const revalidate = 300;
+
 export function generateStaticParams() {
   return PREFIXED_LANGS.map((lang) => ({ lang }));
 }

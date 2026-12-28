@@ -139,9 +139,38 @@ const DEFAULT_HEADERS = {
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
 };
 
-// GLOBAL IN-MEMORY BUILD CACHE (every language together)
-let toursBuildCache: ExtendedTourData[] | null = null;
-let postsBuildCache: BlogPostData[] | null = null;
+const LIST_MAX_AGE_MS = 60_000;
+
+/**
+ * Keeps a WordPress list (every language together) in memory for a minute.
+ * If WordPress does not answer, the last good list is used. Without one, a live
+ * page fails to refresh on purpose: the visitor keeps getting its last good
+ * version instead of an empty page.
+ */
+function keepFresh<T>(name: string, load: () => Promise<T[]>): () => Promise<T[]> {
+  let list: T[] = [];
+  let loadedAt = 0;
+  let loading: Promise<T[]> | null = null;
+
+  const refresh = async () => {
+    const fresh = await load();
+    if (fresh.length > 0) {
+      list = fresh;
+      loadedAt = Date.now();
+    } else if (list.length === 0 && process.env.NEXT_PHASE !== "phase-production-build") {
+      throw new Error(`WordPress returned no ${name}`);
+    }
+    return list;
+  };
+
+  return async () => {
+    if (list.length > 0 && Date.now() - loadedAt < LIST_MAX_AGE_MS) return list;
+    loading ??= refresh().finally(() => {
+      loading = null;
+    });
+    return loading;
+  };
+}
 
 // Media ID -> Clean URL cache
 const mediaCache = new Map<number, string>();
@@ -399,8 +428,9 @@ function pickLanguage<T extends Translatable>(items: T[], lang: Lang): T[] {
 
 /** Links tour and post URLs to their version in `lang`. */
 export async function getContentMap(lang: Lang): Promise<ContentMap> {
-  if (lang === DEFAULT_LANG) return {};
+  // Loaded for English too, so that no page is refreshed while WordPress is down
   const [tours, posts] = await Promise.all([getEveryTour(), getEveryPost()]);
+  if (lang === DEFAULT_LANG) return {};
   const map: ContentMap = {};
   const add = (base: string, items: Translatable[]) => {
     for (const item of items) {
@@ -465,11 +495,9 @@ export async function getAllTours(
   return withLocalLinks(pickLanguage(await getEveryTour(), lang), lang);
 }
 
-async function getEveryTour(): Promise<ExtendedTourData[]> {
-  if (toursBuildCache) {
-    return toursBuildCache;
-  }
+const getEveryTour = keepFresh("tours", loadTours);
 
+async function loadTours(): Promise<ExtendedTourData[]> {
   try {
     const data = await fetchToursFromWP("per_page=100&_embed");
     if (!Array.isArray(data) || data.length === 0) return [];
@@ -643,7 +671,6 @@ async function getEveryTour(): Promise<ExtendedTourData[]> {
       tour.relatedTours = resolved.slice(0, 3);
     }
 
-    toursBuildCache = validTours;
     return validTours;
   } catch {
     return [];
@@ -737,11 +764,9 @@ export async function getAllPosts(lang: Lang = DEFAULT_LANG): Promise<BlogPostDa
   return withLocalLinks(pickLanguage(await getEveryPost(), lang), lang);
 }
 
-async function getEveryPost(): Promise<BlogPostData[]> {
-  if (postsBuildCache) {
-    return postsBuildCache;
-  }
+const getEveryPost = keepFresh("posts", loadPosts);
 
+async function loadPosts(): Promise<BlogPostData[]> {
   try {
     const rawPosts = await fetchFromEndpoint("posts", "per_page=100&_embed");
     if (!Array.isArray(rawPosts) || rawPosts.length === 0) return [];
@@ -750,9 +775,7 @@ async function getEveryPost(): Promise<BlogPostData[]> {
       rawPosts.map(async (wp) => await mapWordPressToPost(wp).catch(() => null))
     );
 
-    const result = mapped.filter((p): p is BlogPostData => p !== null);
-    postsBuildCache = result;
-    return result;
+    return mapped.filter((p): p is BlogPostData => p !== null);
   } catch {
     return [];
   }

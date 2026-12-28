@@ -4,7 +4,7 @@ import Page, {
 } from "@/app/[lang]/blog/[slug]/page";
 import { asEnglish } from "@/lib/i18n/server";
 
-export const dynamicParams = false;
+export const dynamicParams = true;
 
 type Props = { params: Promise<{ slug: string }> };
 
