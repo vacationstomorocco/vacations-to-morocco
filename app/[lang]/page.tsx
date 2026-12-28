@@ -86,7 +86,7 @@ const places = [
   { name: "Marrakech", tag: "Markets & culture", image: "/picture/marrakech.webp", href: "/destinations/marrakech" },
   { name: "Casablanca", tag: "Mosque & Coast", image: "/picture/casablanca.webp", href: "/destinations/casablanca" },
   { name: "Fes", tag: "History & old medinas", image: "/picture/fes.webp", href: "/destinations/fes" },
-  { name: "Agadir", tag: "Beach & Atlantic", image: "/picture/agadir.webp", href: "/destinations/agadir" },
+  { name: "Agadir", tag: "Beach & Atlantic", image: "/picture/morocco desert travel.webp", href: "/destinations/agadir" },
   { name: "Tangier", tag: "Sea & city life", image: "/picture/tangier.webp", href: "/destinations/tangier" },
 ];
 

@@ -27,7 +27,7 @@ const metadata: Metadata = {
     type: "website",
     images: [
       {
-        url: "/picture/Morocco-trips.webp",
+        url: "/picture/vacations in morocco.webp",
         width: 1200,
         height: 630,
         alt: "Vacations to Morocco",
@@ -82,7 +82,7 @@ export default async function AboutUsPage({ params }: LangParams) {
           "@type": "ImageObject",
           url: `${SITE_URL}/picture/vacations-to-morocco.webp`,
         },
-        image: `${SITE_URL}/picture/Morocco-trips.webp`,
+        image: `${SITE_URL}/picture/vacations%20in%20morocco.webp`,
         description:
           "Vacations to Morocco is a licensed local travel team. We plan private custom trips, Sahara desert camel rides, and real cultural holidays in Morocco.",
         telephone: PHONE_NUMBER,
@@ -292,7 +292,7 @@ export default async function AboutUsPage({ params }: LangParams) {
           overflow: hidden;
           box-shadow: 0 20px 40px rgba(0,0,0,0.08);
         }
-        .pro-story-image img { object-fit: cover; }
+        .pro-story-image img { object-fit: cover; object-position: center 60%; }
         .pro-story-image::after {
           content: "";
           position: absolute;
@@ -507,7 +507,7 @@ export default async function AboutUsPage({ params }: LangParams) {
             gap: 48px;
             padding: 80px 24px;
           }
-          .pro-story-image { aspect-ratio: 16/10; }
+          .pro-story-image { aspect-ratio: 1/1; }
           .pro-stats-grid {
             grid-template-columns: repeat(2, 1fr);
             gap: 48px;
@@ -563,7 +563,7 @@ export default async function AboutUsPage({ params }: LangParams) {
       <section className="pro-story">
         <div className="pro-story-image">
           <Image
-            src="/picture/Morocco-trips.webp"
+            src="/picture/vacations in morocco.webp"
             alt={t("Vacations to Morocco guide")}
             fill
             sizes="(max-width: 900px) 100vw, 50vw"
